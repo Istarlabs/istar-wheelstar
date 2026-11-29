@@ -12,7 +12,7 @@ import net.kurokyuu.wheelstar
 Kirigami.ScrollablePage {
     id: page
 
-    readonly property var career: Wheelstar.career
+    readonly property var career: Wheelstar.career.summary
     readonly property bool loaded: career.profile !== undefined
 
     function number(value: real): string {
@@ -31,13 +31,13 @@ Kirigami.ScrollablePage {
             icon.name: "document-import"
             tooltip: i18n("Add the deliveries of the save game to the jobs")
             enabled: page.loaded && (page.career.newDeliveries ?? 0) > 0 && !Wheelstar.sessionsLoading
-            onTriggered: Wheelstar.importDeliveries()
+            onTriggered: Wheelstar.career.importDeliveries()
         },
         Kirigami.Action {
             text: i18n("Export Save Game")
             icon.name: "document-export"
             tooltip: i18n("Write everything in the save game to a file")
-            enabled: page.loaded && !Wheelstar.careerLoading
+            enabled: page.loaded && !Wheelstar.career.loading
 
             Kirigami.Action {
                 text: i18n("As Text")
@@ -52,8 +52,8 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Read Again")
             icon.name: "view-refresh"
-            enabled: !Wheelstar.careerLoading
-            onTriggered: Wheelstar.loadCareer(profiles.currentIndex)
+            enabled: !Wheelstar.career.loading
+            onTriggered: Wheelstar.career.load(profiles.currentIndex)
         }
     ]
 
@@ -71,13 +71,13 @@ Kirigami.ScrollablePage {
         fileMode: FileDialog.SaveFile
         defaultSuffix: format === "json" ? "json" : "txt"
         nameFilters: format === "json" ? [i18n("JSON (*.json)")] : [i18n("Text (*.txt)")]
-        onAccepted: Wheelstar.exportSaveGame(selectedFile, format)
+        onAccepted: Wheelstar.career.exportSaveGame(selectedFile, format)
     }
 
     Component.onCompleted: {
         // The jobs first, so the count of new deliveries is right.
         Wheelstar.refreshSessions();
-        Wheelstar.loadCareer(0);
+        Wheelstar.career.load(0);
     }
 
     ColumnLayout {
@@ -85,7 +85,7 @@ Kirigami.ScrollablePage {
 
         RowLayout {
             Layout.fillWidth: true
-            visible: Wheelstar.saveGameProfiles.length > 1
+            visible: Wheelstar.career.profiles.length > 1
 
             QQC2.Label {
                 text: i18n("Profile:")
@@ -95,21 +95,21 @@ Kirigami.ScrollablePage {
                 id: profiles
 
                 Layout.fillWidth: true
-                model: Wheelstar.saveGameProfiles.map(profile => i18n("%1 (%2)", profile.name, profile.game))
-                onActivated: index => Wheelstar.loadCareer(index)
+                model: Wheelstar.career.profiles.map(profile => i18n("%1 (%2)", profile.name, profile.game))
+                onActivated: index => Wheelstar.career.load(index)
             }
         }
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: Wheelstar.careerError.length > 0
+            visible: Wheelstar.career.error.length > 0
             type: Kirigami.MessageType.Error
-            text: Wheelstar.careerError
+            text: Wheelstar.career.error
         }
 
         QQC2.BusyIndicator {
             Layout.alignment: Qt.AlignHCenter
-            running: Wheelstar.careerLoading
+            running: Wheelstar.career.loading
             visible: running
         }
 

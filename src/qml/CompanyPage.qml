@@ -12,7 +12,7 @@ import net.kurokyuu.wheelstar
 Kirigami.ScrollablePage {
     id: page
 
-    readonly property var company: Wheelstar.company
+    readonly property var company: Wheelstar.career.company
     readonly property bool loaded: company.garages !== undefined
     /// The tabs, in their order, and the one shown.
     readonly property var views: ["garages", "drivers", "trucks", "buses", "trailers", "finances"]
@@ -37,15 +37,15 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Read Again")
             icon.name: "view-refresh"
-            enabled: !Wheelstar.careerLoading
-            onTriggered: Wheelstar.loadCareer(0)
+            enabled: !Wheelstar.career.loading
+            onTriggered: Wheelstar.career.load(0)
         }
     ]
 
     // The career page reads the save game; coming here first reads it too.
     Component.onCompleted: {
-        if (!page.loaded && !Wheelstar.careerLoading) {
-            Wheelstar.loadCareer(0);
+        if (!page.loaded && !Wheelstar.career.loading) {
+            Wheelstar.career.load(0);
         }
     }
 
@@ -149,14 +149,14 @@ Kirigami.ScrollablePage {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: !page.loaded && !Wheelstar.careerLoading
+            visible: !page.loaded && !Wheelstar.career.loading
             icon.name: "office-building"
-            text: Wheelstar.careerError.length > 0 ? Wheelstar.careerError : i18n("No save game read yet")
+            text: Wheelstar.career.error.length > 0 ? Wheelstar.career.error : i18n("No save game read yet")
         }
 
         QQC2.BusyIndicator {
             anchors.centerIn: parent
-            running: Wheelstar.careerLoading
+            running: Wheelstar.career.loading
             visible: running
         }
     }
