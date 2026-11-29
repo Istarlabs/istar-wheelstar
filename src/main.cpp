@@ -25,12 +25,15 @@
 #include <QIcon>
 #include <QLoggingCategory>
 #include <QMenu>
+#include <QPainter>
+#include <QPixmap>
 #include <QProcess>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTextStream>
 #include <QThread>
+#include <QTimer>
 
 #include <memory>
 #include <optional>
@@ -223,6 +226,75 @@ namespace
         return 0;
     }
 
+    /// The tray icon turns with the real wheel, as the wheel in the input panel does. Steering arrives with every
+    /// evdev event (hundreds a second) and each icon goes over D-Bus as a pixmap, so it is redrawn at most every
+    /// 50 ms and only when the angle moved by a whole degree.
+    void turnWithTheWheel(const Controller& controller, KStatusNotifierItem* tray)
+    {
+        const QIcon icon = QIcon::fromTheme(u"net.kurokyuu.wheelstar"_s);
+
+        // Run from the build directory, the icon is not installed and there is nothing to turn.
+        if (icon.isNull())
+        {
+            return;
+        }
+
+        constexpr int IconSize = 64;
+        const QPixmap upright = icon.pixmap(IconSize, IconSize);
+        auto* throttle = new QTimer(tray);
+        throttle->setSingleShot(true);
+        throttle->setInterval(std::chrono::milliseconds(50));
+        auto shownAngle = std::make_shared<int>(0);
+
+        QObject::connect(throttle, &QTimer::timeout, tray,
+                         [&controller, tray, upright, shownAngle]
+                         {
+                             const QVariant range = controller.settings().value(u"range"_s);
+                             const int degrees =
+                                 range.isNull() || !range.isValid() ? controller.maxRange() : range.toInt();
+                             // -1..1 spans the whole range, so one side is half of it.
+                             const int angle = controller.hasDevice()
+                                 ? qRound(controller.property("steering").toDouble() * degrees / 2.0)
+                                 : 0;
+
+                             if (angle == *shownAngle)
+                             {
+                                 return;
+                             }
+
+                             *shownAngle = angle;
+
+                             if (angle == 0)
+                             {
+                                 tray->setIconByName(u"net.kurokyuu.wheelstar"_s);
+                                 return;
+                             }
+
+                             QPixmap turned(upright.size());
+                             turned.setDevicePixelRatio(upright.devicePixelRatio());
+                             turned.fill(Qt::transparent);
+                             QPainter painter(&turned);
+                             painter.setRenderHint(QPainter::SmoothPixmapTransform);
+                             painter.translate(IconSize / 2.0, IconSize / 2.0);
+                             painter.rotate(angle);
+                             painter.translate(-IconSize / 2.0, -IconSize / 2.0);
+                             painter.drawPixmap(0, 0, upright);
+                             painter.end();
+                             tray->setIconByPixmap(QIcon(turned));
+                         });
+
+        const auto schedule = [throttle]
+        {
+            if (!throttle->isActive())
+            {
+                throttle->start();
+            }
+        };
+
+        QObject::connect(&controller, &Controller::inputChanged, tray, schedule);
+        QObject::connect(&controller, &Controller::deviceChanged, tray, schedule);
+    }
+
     /// The tray icon: the window can be closed while the program keeps running next to a game, a click brings it
     /// back, and the profiles are in the context menu.
     void addTrayIcon(Controller& controller, QQuickWindow* window)
@@ -260,6 +332,7 @@ namespace
         QObject::connect(&controller, &Controller::settingsChanged, tray, refresh);
         QObject::connect(&controller, &Controller::deviceChanged, tray, refresh);
         refresh();
+        turnWithTheWheel(controller, tray);
     }
 
     /// Shortcuts that work while a game has the focus. They come without keys: which ones are free is the user's
