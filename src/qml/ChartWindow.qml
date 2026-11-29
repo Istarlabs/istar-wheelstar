@@ -12,9 +12,9 @@ QQC2.ApplicationWindow {
     id: window
 
     function refill(): void {
-        linearChart.chart = Wheelstar.chartData(0);
-        positionChart.chart = Wheelstar.chartData(1);
-        accelerationChart.chart = Wheelstar.chartData(2);
+        linearChart.chart = Wheelstar.tests.chartData(0);
+        positionChart.chart = Wheelstar.tests.chartData(1);
+        accelerationChart.chart = Wheelstar.tests.chartData(2);
     }
 
     title: i18n("Tests")
@@ -26,9 +26,9 @@ QQC2.ApplicationWindow {
 
     // chartData() is a call, not a property, so the charts are refilled whenever the report changes.
     Connections {
-        target: Wheelstar
+        target: Wheelstar.tests
 
-        function onTestChanged(): void {
+        function onChanged(): void {
             window.refill();
         }
     }
@@ -74,7 +74,7 @@ QQC2.ApplicationWindow {
                     required property var modelData
 
                     Kirigami.FormData.label: modelData.text
-                    text: Wheelstar.testResults[modelData.key] ?? ""
+                    text: Wheelstar.tests.results[modelData.key] ?? ""
                 }
             }
         }

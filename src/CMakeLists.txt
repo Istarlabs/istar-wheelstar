@@ -67,6 +67,8 @@ qt_add_qml_module(istar-wheelstar
     SOURCES
         ui/controller.cpp
         ui/controller.h
+        ui/testcontroller.cpp
+        ui/testcontroller.h
     QML_FILES
         qml/Main.qml
         qml/WheelPage.qml

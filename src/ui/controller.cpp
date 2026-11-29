@@ -5,7 +5,6 @@
 #include "core/logging.h"
 #include "device/devicemanager.h"
 #include "device/wheeldevice.h"
-#include "hardwaretest/ffbtest.h"
 #include "wheelstarsettings.h"
 
 #include <KLocalizedString>
@@ -31,9 +30,7 @@ namespace Wheelstar::Ui
 {
     using Device::DeviceManager;
     using Device::WheelDevice;
-    using HardwareTest::FfbTest;
     using Settings::WheelSettings;
-    namespace TestAnalysis = HardwareTest::TestAnalysis;
 
     namespace
     {
@@ -407,109 +404,6 @@ namespace Wheelstar::Ui
             {-90, true},
         }};
 
-        /// What a chart shows at most per line. The series are sampled every millisecond, 15 000 points for the
-        /// linearity test, which the chart would draw no better and much slower.
-        constexpr int ChartPoints = 1000;
-
-        struct ChartLine
-        {
-            const TestAnalysis::Series* points;
-            const char* color;
-            QString name;
-        };
-
-        /// The value at `time`, interpolated; `cursor` remembers where the previous lookup ended.
-        double valueAt(const TestAnalysis::Series& points, double time, qsizetype* cursor)
-        {
-            while (*cursor + 1 < points.size() && points.at(*cursor + 1).x() <= time)
-            {
-                ++*cursor;
-            }
-
-            const QPointF& before = points.at(*cursor);
-
-            if (*cursor + 1 >= points.size() || time <= before.x())
-            {
-                return before.y();
-            }
-
-            const QPointF& after = points.at(*cursor + 1);
-            return before.y() + ((after.y() - before.y()) * (time - before.x()) / (after.x() - before.x()));
-        }
-
-        /// One axis of a chart: its lines, all sampled at the same times, and the value range they span.
-        QVariantMap chartAxis(const QList<ChartLine>& lines, double duration, double* minimum, double* maximum)
-        {
-            QVariantList series;
-
-            for (const ChartLine& line : lines)
-            {
-                QVariantList values;
-                values.reserve(ChartPoints);
-                qsizetype cursor = 0;
-
-                for (int index = 0; index < ChartPoints && !line.points->isEmpty(); ++index)
-                {
-                    const double value = valueAt(*line.points, duration * index / (ChartPoints - 1), &cursor);
-                    *minimum = std::min(*minimum, value);
-                    *maximum = std::max(*maximum, value);
-                    values.append(value);
-                }
-
-                series.append(QVariantMap{{u"name"_s, line.name},
-                                          {u"color"_s, QColor(QLatin1StringView(line.color))},
-                                          {u"values"_s, values}});
-            }
-
-            return {{u"series"_s, series}};
-        }
-
-        /// Both axes, with their zeros at the same height as upstream's charts had them.
-        QVariantMap chart(const QList<ChartLine>& left, const QList<ChartLine>& right)
-        {
-            double duration = 0;
-
-            for (const auto& line : left + right)
-            {
-                if (!line.points->isEmpty())
-                {
-                    duration = std::max(duration, line.points->last().x());
-                }
-            }
-
-            double leftMinimum = 0;
-            double leftMaximum = 0;
-            double rightMinimum = 0;
-            double rightMaximum = 0;
-            QVariantMap leftAxis = chartAxis(left, duration, &leftMinimum, &leftMaximum);
-            QVariantMap rightAxis = chartAxis(right, duration, &rightMinimum, &rightMaximum);
-
-            // Where zero sits, as a fraction from the bottom; the lower of the two is moved up to the other.
-            const auto zeroAt = [](double minimum, double maximum)
-            { return maximum > minimum ? -minimum / (maximum - minimum) : 0.0; };
-            const double zero = std::max(zeroAt(leftMinimum, leftMaximum), zeroAt(rightMinimum, rightMaximum));
-
-            for (auto [minimum, maximum] : {std::pair{&leftMinimum, &leftMaximum}, {&rightMinimum, &rightMaximum}})
-            {
-                if (*maximum <= *minimum)
-                {
-                    *maximum = *minimum + 1;
-                }
-
-                if (zero > 0 && zero < 1)
-                {
-                    *minimum = std::min(*minimum, -zero * *maximum / (1 - zero));
-                }
-            }
-
-            leftAxis.insert(u"from"_s, leftMinimum);
-            leftAxis.insert(u"to"_s, leftMaximum);
-            rightAxis.insert(u"from"_s, rightMinimum);
-            rightAxis.insert(u"to"_s, rightMaximum);
-
-            return {{u"duration"_s, duration}, {u"left"_s, leftAxis}, {u"right"_s, rightAxis}};
-        }
-
         /// The money a profit log comes to: what came in, and what went out (wages, upkeep, fuel).
         std::pair<qint64, qint64> moneyOf(const QList<SaveGame::ProfitEntry>& log)
         {
@@ -721,6 +615,7 @@ namespace Wheelstar::Ui
         connect(&m_ffbMeterTimer, &QTimer::timeout, this, &Controller::readFfbMeter);
         connect(m_deviceManager, &DeviceManager::devicesChanged, this, &Controller::updateDevices);
 
+        connect(&m_tests, &TestController::message, this, &Controller::message);
         connect(&m_telemetry, &Telemetry::TelemetryReceiver::changed, this, &Controller::telemetryChanged);
         connect(&m_telemetry, &Telemetry::TelemetryReceiver::packetReceived, &m_recorder,
                 &Statistics::SessionRecorder::add);
@@ -777,7 +672,6 @@ namespace Wheelstar::Ui
 
     Controller::~Controller()
     {
-        cancelTest();
         detachDevice();
         s_instance = nullptr;
     }
@@ -1192,6 +1086,11 @@ namespace Wheelstar::Ui
         return m_telemetry.gear();
     }
 
+    TestController* Controller::tests()
+    {
+        return &m_tests;
+    }
+
     Controller* Controller::create(QQmlEngine* /*qmlEngine*/, QJSEngine* engine)
     {
         // main() owns it; QML must not delete it when the engine goes.
@@ -1437,7 +1336,7 @@ namespace Wheelstar::Ui
 
     void Controller::detachDevice()
     {
-        cancelTest();
+        m_tests.setDevice(nullptr);
         setGrabbed(false);
 
         if (m_device)
@@ -1462,6 +1361,7 @@ namespace Wheelstar::Ui
         detachDevice();
         m_device = device;
         m_device->open();
+        m_tests.setDevice(device);
 
         // A removed device is deleted later; dropping the pointer here keeps every other path from using it.
         connect(m_device, &QObject::destroyed, this, [this] { updateDevices(); });
@@ -1470,10 +1370,7 @@ namespace Wheelstar::Ui
                 {
                     m_steering = position;
 
-                    if (m_test)
-                    {
-                        m_test->steeringSample(position, timestamp);
-                    }
+                    m_tests.steeringSample(position, timestamp);
 
                     Q_EMIT inputChanged();
                 });
@@ -1922,9 +1819,9 @@ namespace Wheelstar::Ui
             }
         }
 
-        if (pressed && m_test)
+        if (pressed)
         {
-            m_test->buttonPressed();
+            m_tests.buttonPressed();
         }
 
         if (m_setupStep)
@@ -2337,263 +2234,5 @@ namespace Wheelstar::Ui
 
         m_command->start();
         Q_EMIT commandChanged();
-    }
-
-    Controller::TestStage Controller::testStage() const
-    {
-        return m_testStage;
-    }
-
-    bool Controller::hasTestReport() const
-    {
-        return m_report.has_value();
-    }
-
-    QVariantMap Controller::testResults() const
-    {
-        if (!m_report)
-        {
-            return {};
-        }
-
-        const auto& performance = m_report->performance;
-        const auto rounded = [](double value, int decimals = 0) { return QString::number(value, 'f', decimals); };
-
-        return {
-            {u"latency"_s, rounded(1000 * performance.latency)},
-            {u"maxVelocity"_s, rounded(performance.maxVelocity)},
-            {u"maxAcceleration"_s, rounded(performance.maxAcceleration)},
-            {u"maxDeceleration"_s, rounded(performance.maxDeceleration)},
-            {u"timeToMaxAcceleration"_s, rounded(1000 * performance.timeToMaxAcceleration)},
-            {u"timeToMaxDeceleration"_s, rounded(1000 * performance.timeToMaxDeceleration)},
-            {u"meanAcceleration"_s, rounded(performance.meanAcceleration)},
-            {u"meanDeceleration"_s, rounded(performance.meanDeceleration)},
-            {u"residualDeceleration"_s, rounded(performance.residualDeceleration)},
-            {u"estimatedSnr"_s, rounded(performance.estimatedSnr)},
-            {u"minimumLevel"_s, rounded(m_report->linear.minimumLevelPercent, 1)},
-        };
-    }
-
-    void Controller::startTest()
-    {
-        if (!m_device)
-        {
-            return;
-        }
-
-        cancelTest();
-        m_test = std::make_unique<FfbTest>(m_device);
-        connect(m_test.get(), &FfbTest::awaitingButton, this,
-                [this]
-                {
-                    m_testStage = TestStage::MinimumForceReady;
-                    Q_EMIT testChanged();
-                });
-        connect(m_test.get(), &FfbTest::forceRising, this,
-                [this]
-                {
-                    m_testStage = TestStage::MinimumForceRunning;
-                    Q_EMIT testChanged();
-                });
-        connect(m_test.get(), &FfbTest::finished, this, &Controller::onTestFinished);
-
-        m_testStage = TestStage::MinimumForcePrompt;
-        Q_EMIT testChanged();
-    }
-
-    void Controller::runTest()
-    {
-        if (!m_test || m_test->isRunning())
-        {
-            return;
-        }
-
-        m_promptStage = m_testStage;
-
-        switch (m_testStage)
-        {
-            case TestStage::MinimumForcePrompt:
-                m_testStage = TestStage::MinimumForceReady;
-                m_test->run(FfbTest::Stage::MinimumForce);
-                break;
-            case TestStage::LinearityPrompt:
-                m_testStage = TestStage::Running;
-                m_test->run(FfbTest::Stage::Linearity);
-                break;
-            case TestStage::StepPrompt:
-                m_testStage = TestStage::Running;
-                m_test->run(FfbTest::Stage::Step);
-                break;
-            default:
-                return;
-        }
-
-        Q_EMIT testChanged();
-    }
-
-    void Controller::previousTest()
-    {
-        if (m_test && m_test->isRunning())
-        {
-            return;
-        }
-
-        switch (m_testStage)
-        {
-            case TestStage::LinearityPrompt:
-                m_testStage = TestStage::MinimumForcePrompt;
-                break;
-            case TestStage::StepPrompt:
-                m_testStage = TestStage::LinearityPrompt;
-                break;
-            default:
-                m_test.reset();
-                m_testStage = m_report ? TestStage::Results : TestStage::Idle;
-                break;
-        }
-
-        Q_EMIT testChanged();
-    }
-
-    void Controller::onTestFinished(bool succeeded, const QString& error)
-    {
-        if (!m_test)
-        {
-            return;
-        }
-
-        if (!succeeded)
-        {
-            if (!error.isEmpty())
-            {
-                Q_EMIT message(i18n("Steering wheel not responding."), error, true);
-            }
-
-            m_testStage = m_promptStage;
-            Q_EMIT testChanged();
-            return;
-        }
-
-        switch (m_testStage)
-        {
-            case TestStage::MinimumForceReady:
-            case TestStage::MinimumForceRunning:
-                m_testStage = TestStage::LinearityPrompt;
-                break;
-            case TestStage::Running:
-                if (m_promptStage == TestStage::LinearityPrompt)
-                {
-                    m_testStage = TestStage::StepPrompt;
-                    break;
-                }
-
-                if (auto report = TestAnalysis::analyse(m_test->data(), m_test->wheelRange()))
-                {
-                    m_report = std::move(*report);
-                    m_testStage = TestStage::Results;
-                }
-                else
-                {
-                    Q_EMIT message(i18n("Steering wheel not responding."), report.error(), true);
-                    m_testStage = m_report ? TestStage::Results : TestStage::Idle;
-                }
-
-                m_test.reset();
-                break;
-            default:
-                break;
-        }
-
-        Q_EMIT testChanged();
-    }
-
-    void Controller::cancelTest()
-    {
-        if (m_test)
-        {
-            m_test.reset();
-            m_testStage = m_report ? TestStage::Results : TestStage::Idle;
-            Q_EMIT testChanged();
-        }
-    }
-
-    void Controller::importTestReport(const QUrl& file)
-    {
-        const auto data = TestAnalysis::importCsv(file.toLocalFile());
-        const int range = m_device ? std::min(900, m_device->maxRange()) : 900;
-        auto report = data ? TestAnalysis::analyse(*data, range)
-                           : std::expected<TestAnalysis::Report, QString>(std::unexpected(data.error()));
-
-        if (!report)
-        {
-            Q_EMIT message(i18n("CSV file to import"), report.error(), true);
-            return;
-        }
-
-        m_report = std::move(*report);
-        m_testStage = TestStage::Results;
-        Q_EMIT testChanged();
-        Q_EMIT message(i18n("Test data imported."), i18n("New test data imported from CSV file."), false);
-    }
-
-    void Controller::exportTestReport(const QUrl& file)
-    {
-        if (!m_report)
-        {
-            return;
-        }
-
-        if (const auto exported = TestAnalysis::exportCsv(file.toLocalFile(), *m_report); !exported)
-        {
-            Q_EMIT message(i18n("CSV file to export"), exported.error(), true);
-            return;
-        }
-
-        Q_EMIT message(i18n("Test data exported."), i18n("Current test data has been exported to a CSV file."), false);
-    }
-
-    QString Controller::defaultReportName() const
-    {
-        return u"report-%1.csv"_s.arg(QDateTime::currentDateTime().toString(u"yyyyMMddHHmmss"_s));
-    }
-
-    QVariantMap Controller::chartData(int index) const
-    {
-        if (!m_report)
-        {
-            return {};
-        }
-
-        const auto& linear = m_report->linear;
-        const auto& performance = m_report->performance;
-
-        switch (index)
-        {
-            case 0:
-                return chart({{.points = &linear.fixedInput, .color = "blue", .name = i18n("Input force")},
-                              {.points = &linear.linearity, .color = "purple", .name = i18n("Output force")}},
-                             {});
-            case 1:
-                return chart(
-                    {{.points = &performance.input, .color = "blue", .name = i18n("Input force")},
-                     {.points = &performance.position, .color = "gold", .name = i18n("Angular displacement (raw)")},
-                     {.points = &performance.filteredPosition,
-                      .color = "darkorange",
-                      .name = i18n("Angular displacement (smoothed)")}},
-                    {{.points = &performance.velocity, .color = "lightgreen", .name = i18n("Angular velocity (raw)")},
-                     {.points = &performance.filteredVelocity,
-                      .color = "green",
-                      .name = i18n("Angular velocity (smoothed)")}});
-            case 2:
-                return chart({{.points = &performance.input, .color = "blue", .name = i18n("Input force")}},
-                             {{.points = &performance.acceleration,
-                               .color = "orange",
-                               .name = i18n("Angular acceleration (raw)")},
-                              {.points = &performance.filteredAcceleration,
-                               .color = "red",
-                               .name = i18n("Angular acceleration (smoothed)")}});
-            default:
-                return {};
-        }
     }
 } // namespace Wheelstar::Ui
