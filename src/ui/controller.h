@@ -4,11 +4,10 @@
 #pragma once
 
 #include "settings/wheelsettings.h"
-#include "statistics/jobtracker.h"
 #include "statistics/sessionrecorder.h"
-#include "statistics/sessionstore.h"
 #include "telemetry/telemetryreceiver.h"
 #include "ui/careercontroller.h"
+#include "ui/statisticscontroller.h"
 #include "ui/testcontroller.h"
 
 #include <QFutureWatcher>
@@ -134,13 +133,8 @@ namespace Wheelstar::Ui
         /// Positive forward, 0 neutral, negative reverse.
         Q_PROPERTY(int telemetryGear READ telemetryGear NOTIFY telemetryChanged)
 
-        /// The recorded drives, newest first, each as a map; read in the background by refreshSessions().
-        Q_PROPERTY(QVariantList sessions READ sessions NOTIFY sessionsChanged)
-        Q_PROPERTY(bool sessionsLoading READ sessionsLoading NOTIFY sessionsChanged)
-        /// Why the database could not be read; empty when it could.
-        Q_PROPERTY(QString sessionsError READ sessionsError NOTIFY sessionsChanged)
-        /// The jobs, latest first by the game's clock, each as a map; read with the sessions.
-        Q_PROPERTY(QVariantList jobs READ jobs NOTIFY sessionsChanged)
+        /// The recorded drives and jobs of the Statistics and Jobs pages, from the database.
+        Q_PROPERTY(Wheelstar::Ui::StatisticsController* statistics READ statistics CONSTANT)
 
         /// The career and the company of the Career and Company pages, from the save game.
         Q_PROPERTY(Wheelstar::Ui::CareerController* career READ career CONSTANT)
@@ -198,10 +192,7 @@ namespace Wheelstar::Ui
         [[nodiscard]] double telemetrySpeed() const;
         [[nodiscard]] int telemetryGear() const;
 
-        [[nodiscard]] QVariantList sessions() const;
-        [[nodiscard]] bool sessionsLoading() const;
-        [[nodiscard]] QString sessionsError() const;
-        [[nodiscard]] QVariantList jobs() const;
+        [[nodiscard]] StatisticsController* statistics();
         [[nodiscard]] CareerController* career();
 
         Q_INVOKABLE void setSetting(const QString& key, const QVariant& value);
@@ -231,10 +222,6 @@ namespace Wheelstar::Ui
         void startCommandUnlessManual();
         Q_INVOKABLE void startCommand();
 
-        /// Reads the recorded drives, jobs and costs on the road from the database in the background;
-        /// sessionsChanged() says when they are there.
-        Q_INVOKABLE void refreshSessions();
-
     Q_SIGNALS:
         void devicesChanged();
         void deviceChanged();
@@ -247,22 +234,12 @@ namespace Wheelstar::Ui
         void preferencesChanged();
         void commandChanged();
         void telemetryChanged();
-        void sessionsChanged();
         /// The wheel's settings files cannot be written, and the user has not turned the check off.
         void permissionsNeeded(const QString& rulesFile, const QString& targetDirectory);
         void message(const QString& title, const QString& text, bool error);
         void quitRequested();
 
     private:
-        /// What the background read of the database brings back.
-        struct LoadedSessions
-        {
-            QList<Statistics::SessionSummary> sessions;
-            QList<Statistics::JobRecord> jobs;
-            QList<Statistics::GameEventRecord> events;
-            QString error;
-        };
-
         struct DeviceState
         {
             Settings::WheelSettings settings;
@@ -288,12 +265,6 @@ namespace Wheelstar::Ui
         static QString buttonNamesPath();
         static QString profilePath(const QString& name);
         static void migrateUpstreamProfiles();
-
-        void storeSession(const Statistics::SessionSummary& summary);
-        /// Reads the installed games' names into the database in the background, when their archives changed.
-        void refreshGameNames();
-        void onGameEvent(const Telemetry::Event& event);
-        void onSessionsLoaded();
 
         void onButton(int index, bool pressed);
         void onSetupButton(int index, bool pressed);
@@ -333,23 +304,13 @@ namespace Wheelstar::Ui
 
         Telemetry::TelemetryReceiver m_telemetry;
         Statistics::SessionRecorder m_recorder;
-        Statistics::SessionStore m_sessions;
-        QFutureWatcher<LoadedSessions> m_sessionsWatcher;
-        QVariantList m_sessionList;
-        QVariantList m_jobList;
+        StatisticsController m_statistics;
 
         // ponytail: looked up once at start; installing the plugin while the application runs needs a restart.
         const bool m_telemetryPluginInstalled = Telemetry::pluginInstalled();
 
-        /// Reads the names of the installed games into the database when their archives changed; true when it wrote.
-        QFutureWatcher<bool> m_gameNamesWatcher;
-
-        /// Reads the database's names and repairs, so it comes after m_sessions.
-        CareerController m_career{m_sessions};
-        QString m_sessionsError;
-        Statistics::JobTracker m_jobTracker;
-        /// A session was saved while the database was being read: read again when that is done.
-        bool m_sessionsStale = false;
+        /// Reads the database's names and repairs, so it comes after m_statistics.
+        CareerController m_career{m_statistics.store()};
 
         ButtonConfig m_buttonConfig;
         ButtonConfig m_buttonDraft;

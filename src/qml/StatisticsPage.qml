@@ -17,7 +17,7 @@ Kirigami.ScrollablePage {
     readonly property var games: {
         const names = [];
 
-        for (const session of Wheelstar.sessions) {
+        for (const session of Wheelstar.statistics.sessions) {
             if (!names.includes(session.game)) {
                 names.push(session.game);
             }
@@ -25,7 +25,7 @@ Kirigami.ScrollablePage {
 
         return names;
     }
-    readonly property var shown: game === "" ? Wheelstar.sessions : Wheelstar.sessions.filter(session => session.game === game)
+    readonly property var shown: game === "" ? Wheelstar.statistics.sessions : Wheelstar.statistics.sessions.filter(session => session.game === game)
     readonly property real totalSeconds: shown.reduce((sum, session) => sum + session.drivingSeconds, 0)
     // A drive from before the odometer has no distance (null) and adds nothing.
     readonly property real totalKilometres: shown.reduce((sum, session) => sum + (session.distanceKilometres ?? 0), 0)
@@ -60,12 +60,12 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Refresh")
             icon.name: "view-refresh"
-            enabled: !Wheelstar.sessionsLoading
-            onTriggered: Wheelstar.refreshSessions()
+            enabled: !Wheelstar.statistics.loading
+            onTriggered: Wheelstar.statistics.refresh()
         }
     ]
 
-    Component.onCompleted: Wheelstar.refreshSessions()
+    Component.onCompleted: Wheelstar.statistics.refresh()
 
     ListView {
         id: list
@@ -158,18 +158,18 @@ Kirigami.ScrollablePage {
 
         QQC2.BusyIndicator {
             anchors.centerIn: parent
-            running: Wheelstar.sessionsLoading && list.count === 0
+            running: Wheelstar.statistics.loading && list.count === 0
             visible: running
         }
 
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: list.count === 0 && !Wheelstar.sessionsLoading
-            icon.name: Wheelstar.sessionsError.length > 0 ? "network-disconnect" : "office-chart-bar"
-            text: Wheelstar.sessionsError.length > 0 ? i18n("The statistics cannot be read") : i18n("No drives recorded yet")
-            explanation: Wheelstar.sessionsError.length > 0
-                         ? Wheelstar.sessionsError
+            visible: list.count === 0 && !Wheelstar.statistics.loading
+            icon.name: Wheelstar.statistics.error.length > 0 ? "network-disconnect" : "office-chart-bar"
+            text: Wheelstar.statistics.error.length > 0 ? i18n("The statistics cannot be read") : i18n("No drives recorded yet")
+            explanation: Wheelstar.statistics.error.length > 0
+                         ? Wheelstar.statistics.error
                          : i18n("Install the telemetry plugin for Euro Truck Simulator 2 or American Truck Simulator, then drive: every drive of 30 seconds or more shows up here.")
         }
     }

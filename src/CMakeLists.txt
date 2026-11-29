@@ -71,6 +71,8 @@ qt_add_qml_module(istar-wheelstar
         ui/controller.h
         ui/gametext.cpp
         ui/gametext.h
+        ui/statisticscontroller.cpp
+        ui/statisticscontroller.h
         ui/testcontroller.cpp
         ui/testcontroller.h
     QML_FILES

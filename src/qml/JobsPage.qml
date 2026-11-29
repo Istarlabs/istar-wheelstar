@@ -40,7 +40,7 @@ Kirigami.ScrollablePage {
         const since = page.periodStart(periodFilter.currentValue);
         const search = searchField.text.trim().toLocaleLowerCase();
 
-        return Wheelstar.jobs.filter(job => {
+        return Wheelstar.statistics.jobs.filter(job => {
             if ((vehicle === "truck" && job.bus) || (vehicle === "bus" && !job.bus)) {
                 return false;
             }
@@ -62,7 +62,7 @@ Kirigami.ScrollablePage {
     readonly property var routes: page.sorted(page.routesOf(page.filtered), page.routeSort, page.routeValue)
     readonly property var delivered: page.filtered.filter(job => job.delivered)
     readonly property int hiddenWithoutDate: periodFilter.currentValue === "all"
-        ? 0 : Wheelstar.jobs.filter(job => !job.finishedAt).length
+        ? 0 : Wheelstar.statistics.jobs.filter(job => !job.finishedAt).length
 
     /// The jobs of one route. A function of the page, not the route delegate's own lines: either assignment changes
     /// the list's model and destroys the delegate that was clicked, and its handler could not reach `page` after that.
@@ -183,12 +183,12 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Refresh")
             icon.name: "view-refresh"
-            enabled: !Wheelstar.sessionsLoading
-            onTriggered: Wheelstar.refreshSessions()
+            enabled: !Wheelstar.statistics.loading
+            onTriggered: Wheelstar.statistics.refresh()
         }
     ]
 
-    Component.onCompleted: Wheelstar.refreshSessions()
+    Component.onCompleted: Wheelstar.statistics.refresh()
 
     header: QQC2.Control {
         padding: Kirigami.Units.largeSpacing
@@ -351,10 +351,10 @@ Kirigami.ScrollablePage {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: list.count === 0 && !Wheelstar.sessionsLoading
+            visible: list.count === 0 && !Wheelstar.statistics.loading
             icon.name: "view-list-details"
-            text: Wheelstar.jobs.length === 0 ? i18n("No jobs recorded yet") : i18n("No job matches the filter")
-            explanation: Wheelstar.jobs.length === 0
+            text: Wheelstar.statistics.jobs.length === 0 ? i18n("No jobs recorded yet") : i18n("No job matches the filter")
+            explanation: Wheelstar.statistics.jobs.length === 0
                          ? i18n("Jobs show up here when you deliver them with the telemetry plugin installed, or when you import them from the save game on the Career page.")
                          : ""
         }
