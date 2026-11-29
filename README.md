@@ -119,13 +119,14 @@ Found while porting, and handled differently here:
 
 ## Building
 
-The save games and the game archives are read by [istar-truckdata](https://github.com/Istarlabs/istar-truckdata), a
-git submodule in `external/`. Clone with it:
+The save games and the game archives are read by [istar-truckdata](https://github.com/Istarlabs/istar-truckdata), and
+what the Istarlabs KDE applications set up alike comes from [istar-common](https://github.com/Istarlabs/istar-common);
+both are git submodules in `external/`, and istar-truckdata brings istar-common once more inside it. Clone with them:
 
 ```bash
 git clone --recurse-submodules https://github.com/Istarlabs/istar-wheelstar.git
-# or, in a clone made without it:
-git submodule update --init
+# or, in a clone made without them:
+git submodule update --init --recursive
 ```
 
 Fedora:
@@ -249,6 +250,7 @@ Wheelstar does with the result.
 | What | Where from | Used as |
 |---|---|---|
 | Save games and game archives | [istar-truckdata](https://github.com/Istarlabs/istar-truckdata) (LGPL-3.0-or-later) | **Library**, a git submodule in `external/` |
+| The application set-up shared with the other Istarlabs KDE applications | [istar-common](https://github.com/Istarlabs/istar-common) (MIT) | **Library**, a git submodule in `external/` |
 | The telemetry plugin's interface | The SCS Telemetry SDK, `third_party/scs-sdk/` | **Included**, under SCS Software's licence (`LICENSE.txt` there) |
 | The wheel's settings and the hardware tests | [Oversteer](https://github.com/berarma/oversteer) by Bernat Arlandis (GPL-3.0) | **Ported**, see the top of this file |
 

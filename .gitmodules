@@ -1,3 +1,6 @@
 [submodule "external/istar-truckdata"]
 	path = external/istar-truckdata
 	url = https://github.com/Istarlabs/istar-truckdata.git
+[submodule "external/istar-common"]
+	path = external/istar-common
+	url = https://github.com/Istarlabs/istar-common.git

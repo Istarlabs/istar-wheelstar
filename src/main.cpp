@@ -8,6 +8,9 @@
 #include "ui/controller.h"
 #include "wheelstarsettings.h"
 
+#include <istar/kirigami/aboutdata.h>
+#include <istar/kirigami/application.h>
+
 #include <KAboutData>
 #include <KCrash>
 #include <KDBusService>
@@ -16,7 +19,6 @@
 #include <KLocalizedString>
 #include <KNotification>
 #include <KStatusNotifierItem>
-#include <KWindowSystem>
 
 #include <QAction>
 #include <QApplication>
@@ -29,7 +31,6 @@
 #include <QPixmap>
 #include <QProcess>
 #include <QQmlApplicationEngine>
-#include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTextStream>
 #include <QThread>
@@ -431,11 +432,8 @@ int main(int argc, char* argv[])
 
     if (startGui && !parser.isSet(u"help"_s) && !parser.isSet(u"version"_s) && !parser.isSet(u"list"_s))
     {
-        // Has to be set before the first window exists. QSG_RHI_BACKEND in the environment still overrides it.
-        if (!qEnvironmentVariableIsSet("QSG_RHI_BACKEND"))
-        {
-            QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
-        }
+        // Has to be set before the first window exists.
+        Istar::Kirigami::preferVulkan();
 
         application = std::make_unique<QApplication>(argc, argv);
     }
@@ -444,18 +442,23 @@ int main(int argc, char* argv[])
         application = std::make_unique<QCoreApplication>(argc, argv);
     }
 
-    KAboutData about(u"istar-wheelstar"_s, i18n("Wheelstar"), QStringLiteral(WHEELSTAR_VERSION),
-                     i18n("Steering Wheel Manager"), KAboutLicense::GPL_V3,
-                     i18n("© 2019 Bernat Arlandis, © 2026 Pascal Klose"),
-                     i18n("A Qt and Kirigami port of Oversteer by Bernat Arlandis."));
-    about.addAuthor(i18n("Bernat Arlandis"), i18n("Oversteer"), u"berarma@hotmail.com"_s,
-                    u"https://github.com/berarma/oversteer"_s);
-    about.addAuthor(i18n("Pascal Klose"), i18n("Qt and Kirigami port"), u"istarlabs_dev@proton.me"_s,
-                    u"https://github.com/Istarlabs/istar-wheelstar"_s);
+    // The organisation domain and the bug address come with it - the default would send the crash handler's
+    // and "Report Bug"'s reports to bugs.kde.org. Oversteer's author is listed first.
+    KAboutData about = Istar::Kirigami::aboutData(
+        {
+            .componentName = u"istar-wheelstar"_s,
+            .displayName = i18n("Wheelstar"),
+            .version = QStringLiteral(WHEELSTAR_VERSION),
+            .shortDescription = i18n("Steering Wheel Manager"),
+            .licence = KAboutLicense::GPL_V3,
+            .repository = u"istar-wheelstar"_s,
+            .copyrightStatement = i18n("© 2019 Bernat Arlandis, © 2026 Pascal Klose"),
+        },
+        {KAboutPerson(i18n("Bernat Arlandis"), i18n("Oversteer"), u"berarma@hotmail.com"_s,
+                      u"https://github.com/berarma/oversteer"_s)},
+        i18n("Qt and Kirigami port"));
+    about.setOtherText(i18n("A Qt and Kirigami port of Oversteer by Bernat Arlandis."));
     about.setDesktopFileName(u"net.kurokyuu.wheelstar"_s);
-    about.setOrganizationDomain(QByteArrayLiteral("kurokyuu.net"));
-    // The default is bugs.kde.org, which is where the crash handler and "Report Bug" would send people.
-    about.setBugAddress(QByteArrayLiteral("https://github.com/Istarlabs/istar-wheelstar/issues"));
     about.setProgramLogo(QIcon::fromTheme(u"net.kurokyuu.wheelstar"_s));
 
     // The plugin is a package of its own and optional; the About page names it among the libraries when it is there.
@@ -536,10 +539,7 @@ int main(int argc, char* argv[])
     }
 
     // The Breeze look of Qt Quick Controls; a style chosen through the environment is the user's to keep.
-    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
-    {
-        QQuickStyle::setStyle(u"org.kde.desktop"_s);
-    }
+    Istar::Kirigami::setupQuickStyle();
 
     QGuiApplication::setDesktopFileName(u"net.kurokyuu.wheelstar"_s);
     QGuiApplication::setWindowIcon(QIcon::fromTheme(u"net.kurokyuu.wheelstar"_s));
@@ -589,13 +589,8 @@ int main(int argc, char* argv[])
                              }
                          }
 
-                         if (window != nullptr)
-                         {
-                             // On Wayland, raising needs the activation token the second launch passed along.
-                             window->show();
-                             KWindowSystem::updateStartupId(window);
-                             KWindowSystem::activateWindow(window);
-                         }
+                         // On Wayland, raising needs the activation token the second launch passed along.
+                         Istar::Kirigami::raiseWindow(window);
                      });
 
     controller.startCommandUnlessManual();
