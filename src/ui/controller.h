@@ -4,10 +4,9 @@
 #pragma once
 
 #include "settings/wheelsettings.h"
-#include "statistics/sessionrecorder.h"
-#include "telemetry/telemetryreceiver.h"
 #include "ui/careercontroller.h"
 #include "ui/statisticscontroller.h"
+#include "ui/telemetrycontroller.h"
 #include "ui/testcontroller.h"
 
 #include <QFutureWatcher>
@@ -122,16 +121,8 @@ namespace Wheelstar::Ui
         /// The hardware tests of the Tests page.
         Q_PROPERTY(Wheelstar::Ui::TestController* tests READ tests CONSTANT)
 
-        /// Whether the Euro Truck Simulator 2 / American Truck Simulator plugin is installed: its package brings the
-        /// istar-wheelstar-ets2-plugin command. Without it, the pages about the games have nothing to show.
-        Q_PROPERTY(bool telemetryPluginInstalled MEMBER m_telemetryPluginInstalled CONSTANT)
-        /// What the telemetry plugin in the game reports; only meaningful while telemetryActive.
-        Q_PROPERTY(bool telemetryActive READ telemetryActive NOTIFY telemetryChanged)
-        Q_PROPERTY(QString telemetryGame READ telemetryGame NOTIFY telemetryChanged)
-        /// Kilometres per hour.
-        Q_PROPERTY(double telemetrySpeed READ telemetrySpeed NOTIFY telemetryChanged)
-        /// Positive forward, 0 neutral, negative reverse.
-        Q_PROPERTY(int telemetryGear READ telemetryGear NOTIFY telemetryChanged)
+        /// What the telemetry plugin in Euro Truck Simulator 2 / American Truck Simulator reports.
+        Q_PROPERTY(Wheelstar::Ui::TelemetryController* telemetry READ telemetry CONSTANT)
 
         /// The recorded drives and jobs of the Statistics and Jobs pages, from the database.
         Q_PROPERTY(Wheelstar::Ui::StatisticsController* statistics READ statistics CONSTANT)
@@ -187,10 +178,7 @@ namespace Wheelstar::Ui
 
         [[nodiscard]] TestController* tests();
 
-        [[nodiscard]] bool telemetryActive() const;
-        [[nodiscard]] QString telemetryGame() const;
-        [[nodiscard]] double telemetrySpeed() const;
-        [[nodiscard]] int telemetryGear() const;
+        [[nodiscard]] TelemetryController* telemetry();
 
         [[nodiscard]] StatisticsController* statistics();
         [[nodiscard]] CareerController* career();
@@ -233,7 +221,6 @@ namespace Wheelstar::Ui
         void buttonSetupChanged();
         void preferencesChanged();
         void commandChanged();
-        void telemetryChanged();
         /// The wheel's settings files cannot be written, and the user has not turned the check off.
         void permissionsNeeded(const QString& rulesFile, const QString& targetDirectory);
         void message(const QString& title, const QString& text, bool error);
@@ -302,12 +289,8 @@ namespace Wheelstar::Ui
         int m_ffbMeterLeds = 0;
         QTimer m_ffbMeterTimer;
 
-        Telemetry::TelemetryReceiver m_telemetry;
-        Statistics::SessionRecorder m_recorder;
+        TelemetryController m_telemetry;
         StatisticsController m_statistics;
-
-        // ponytail: looked up once at start; installing the plugin while the application runs needs a restart.
-        const bool m_telemetryPluginInstalled = Telemetry::pluginInstalled();
 
         /// Reads the database's names and repairs, so it comes after m_statistics.
         CareerController m_career{m_statistics.store()};

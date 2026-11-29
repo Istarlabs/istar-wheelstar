@@ -77,18 +77,18 @@ Kirigami.ApplicationWindow {
             // with the plugin, which is a package of its own.
             Kirigami.Action {
                 separator: true
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
             },
             Kirigami.Action {
                 text: i18nc("@title the section of the pages about the games", "Truck Simulator")
                 icon.name: "applications-games"
                 enabled: false
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
             },
             Kirigami.Action {
                 text: i18n("Statistics")
                 icon.name: "office-chart-bar"
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
                 checkable: true
                 checked: root.currentPage === "statistics"
                 onTriggered: root.showPage("statistics", statisticsPage)
@@ -96,7 +96,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action {
                 text: i18n("Jobs")
                 icon.name: "view-list-details"
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
                 checkable: true
                 checked: root.currentPage === "jobs"
                 onTriggered: root.showPage("jobs", jobsPage)
@@ -104,7 +104,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action {
                 text: i18n("Career")
                 icon.name: "trophy"
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
                 checkable: true
                 checked: root.currentPage === "career"
                 onTriggered: root.showPage("career", careerPage)
@@ -112,7 +112,7 @@ Kirigami.ApplicationWindow {
             Kirigami.Action {
                 text: i18n("Company")
                 icon.name: "office-building"
-                visible: Wheelstar.telemetryPluginInstalled
+                visible: Wheelstar.telemetry.pluginInstalled
                 checkable: true
                 checked: root.currentPage === "company"
                 onTriggered: root.showPage("company", companyPage)

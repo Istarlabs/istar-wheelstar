@@ -161,21 +161,21 @@ GridLayout {
     RowLayout {
         Layout.columnSpan: 2
         Layout.alignment: Qt.AlignHCenter
-        visible: Wheelstar.telemetryActive
+        visible: Wheelstar.telemetry.active
         spacing: Kirigami.Units.gridUnit
 
         QQC2.Label {
-            text: Wheelstar.telemetryGame
+            text: Wheelstar.telemetry.game
             font.bold: true
         }
 
         QQC2.Label {
-            text: i18n("%1 km/h", Math.round(Wheelstar.telemetrySpeed))
+            text: i18n("%1 km/h", Math.round(Wheelstar.telemetry.speed))
             font.features: { "tnum": 1 }
         }
 
         QQC2.Label {
-            readonly property int gear: Wheelstar.telemetryGear
+            readonly property int gear: Wheelstar.telemetry.gear
 
             // i18n: %1 is the gear the truck is in: a number, R for reverse or N for neutral
             text: i18n("Gear %1", gear > 0 ? gear : (gear < 0 ? "R" : "N"))

@@ -89,20 +89,14 @@ namespace Wheelstar::Ui
         connect(m_deviceManager, &DeviceManager::devicesChanged, this, &Controller::updateDevices);
 
         connect(&m_tests, &TestController::message, this, &Controller::message);
-        connect(&m_telemetry, &Telemetry::TelemetryReceiver::changed, this, &Controller::telemetryChanged);
-        connect(&m_telemetry, &Telemetry::TelemetryReceiver::packetReceived, &m_recorder,
-                &Statistics::SessionRecorder::add);
-        connect(&m_recorder, &Statistics::SessionRecorder::sessionFinished, &m_statistics,
+        connect(&m_telemetry, &TelemetryController::sessionFinished, &m_statistics,
                 &StatisticsController::storeSession);
-        connect(&m_telemetry, &Telemetry::TelemetryReceiver::eventReceived, &m_statistics,
-                &StatisticsController::addGameEvent);
+        connect(&m_telemetry, &TelemetryController::eventReceived, &m_statistics, &StatisticsController::addGameEvent);
         connect(&m_career, &CareerController::message, this, &Controller::message);
         connect(&m_career, &CareerController::jobsWritten, &m_statistics, &StatisticsController::refresh);
         connect(&m_statistics, &StatisticsController::jobsRead, &m_career, &CareerController::setKnownJobs);
-        m_telemetry.start();
 
-
-        if (m_telemetryPluginInstalled)
+        if (m_telemetry.pluginInstalled())
         {
             m_statistics.refreshGameNames();
         }
@@ -132,24 +126,9 @@ namespace Wheelstar::Ui
         s_instance = nullptr;
     }
 
-    bool Controller::telemetryActive() const
+    TelemetryController* Controller::telemetry()
     {
-        return m_telemetry.isActive();
-    }
-
-    QString Controller::telemetryGame() const
-    {
-        return gameName(m_telemetry.game());
-    }
-
-    double Controller::telemetrySpeed() const
-    {
-        return m_telemetry.speedKilometresPerHour();
-    }
-
-    int Controller::telemetryGear() const
-    {
-        return m_telemetry.gear();
+        return &m_telemetry;
     }
 
     StatisticsController* Controller::statistics()
