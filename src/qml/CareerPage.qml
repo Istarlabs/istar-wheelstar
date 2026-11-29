@@ -30,7 +30,7 @@ Kirigami.ScrollablePage {
             text: i18n("Import Jobs")
             icon.name: "document-import"
             tooltip: i18n("Add the deliveries of the save game to the jobs")
-            enabled: page.loaded && (page.career.newDeliveries ?? 0) > 0 && !Wheelstar.sessionsLoading
+            enabled: page.loaded && (page.career.newDeliveries ?? 0) > 0 && !Wheelstar.statistics.loading
             onTriggered: Wheelstar.career.importDeliveries()
         },
         Kirigami.Action {
@@ -76,7 +76,7 @@ Kirigami.ScrollablePage {
 
     Component.onCompleted: {
         // The jobs first, so the count of new deliveries is right.
-        Wheelstar.refreshSessions();
+        Wheelstar.statistics.refresh();
         Wheelstar.career.load(0);
     }
 
