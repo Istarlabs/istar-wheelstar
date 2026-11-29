@@ -65,8 +65,12 @@ qt_add_qml_module(istar-wheelstar
     URI net.kurokyuu.wheelstar
     VERSION 1.0
     SOURCES
+        ui/careercontroller.cpp
+        ui/careercontroller.h
         ui/controller.cpp
         ui/controller.h
+        ui/gametext.cpp
+        ui/gametext.h
         ui/testcontroller.cpp
         ui/testcontroller.h
     QML_FILES

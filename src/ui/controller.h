@@ -3,12 +3,12 @@
 
 #pragma once
 
-#include "savegame/saveimport.h"
 #include "settings/wheelsettings.h"
 #include "statistics/jobtracker.h"
 #include "statistics/sessionrecorder.h"
 #include "statistics/sessionstore.h"
 #include "telemetry/telemetryreceiver.h"
+#include "ui/careercontroller.h"
 #include "ui/testcontroller.h"
 
 #include <QFutureWatcher>
@@ -142,14 +142,8 @@ namespace Wheelstar::Ui
         /// The jobs, latest first by the game's clock, each as a map; read with the sessions.
         Q_PROPERTY(QVariantList jobs READ jobs NOTIFY sessionsChanged)
 
-        /// The profiles of the games with a save, newest first: {name, game, savedAt}.
-        Q_PROPERTY(QVariantList saveGameProfiles READ saveGameProfiles NOTIFY careerChanged)
-        /// The career of the profile loadCareer() read; empty before.
-        Q_PROPERTY(QVariantMap career READ career NOTIFY careerChanged)
-        /// The company in the same save game: {garages, drivers, trucks, trailers, bank, repairs, …}; empty before.
-        Q_PROPERTY(QVariantMap company READ company NOTIFY careerChanged)
-        Q_PROPERTY(bool careerLoading READ careerLoading NOTIFY careerChanged)
-        Q_PROPERTY(QString careerError READ careerError NOTIFY careerChanged)
+        /// The career and the company of the Career and Company pages, from the save game.
+        Q_PROPERTY(Wheelstar::Ui::CareerController* career READ career CONSTANT)
 
     public:
         Controller(Device::DeviceManager* devices, StartupOptions options, QObject* parent = nullptr);
@@ -208,11 +202,7 @@ namespace Wheelstar::Ui
         [[nodiscard]] bool sessionsLoading() const;
         [[nodiscard]] QString sessionsError() const;
         [[nodiscard]] QVariantList jobs() const;
-        [[nodiscard]] QVariantList saveGameProfiles() const;
-        [[nodiscard]] QVariantMap career() const;
-        [[nodiscard]] QVariantMap company() const;
-        [[nodiscard]] bool careerLoading() const;
-        [[nodiscard]] QString careerError() const;
+        [[nodiscard]] CareerController* career();
 
         Q_INVOKABLE void setSetting(const QString& key, const QVariant& value);
         /// Names a button of the current wheel; an empty name removes it. Saved at once.
@@ -245,16 +235,6 @@ namespace Wheelstar::Ui
         /// sessionsChanged() says when they are there.
         Q_INVOKABLE void refreshSessions();
 
-        /// Looks for the profiles again, then reads the save of the one at this index of saveGameProfiles in the
-        /// background; careerChanged() says when it is there.
-        Q_INVOKABLE void loadCareer(int profile = 0);
-        /// Writes the deliveries of the save loadCareer() read that the database does not know yet.
-        Q_INVOKABLE void importDeliveries();
-        /// Writes everything in the save game loadCareer() read to this file, in the background; message() says how
-        /// it went. `format` is "json" for JSON, anything else is the text dump.
-        Q_INVOKABLE void exportSaveGame(const QUrl& file, const QString& format);
-
-
     Q_SIGNALS:
         void devicesChanged();
         void deviceChanged();
@@ -268,7 +248,6 @@ namespace Wheelstar::Ui
         void commandChanged();
         void telemetryChanged();
         void sessionsChanged();
-        void careerChanged();
         /// The wheel's settings files cannot be written, and the user has not turned the check off.
         void permissionsNeeded(const QString& rulesFile, const QString& targetDirectory);
         void message(const QString& title, const QString& text, bool error);
@@ -281,21 +260,6 @@ namespace Wheelstar::Ui
             QList<Statistics::SessionSummary> sessions;
             QList<Statistics::JobRecord> jobs;
             QList<Statistics::GameEventRecord> events;
-            QString error;
-        };
-
-        /// What the background read of a save game brings back.
-        struct LoadedCareer
-        {
-            SaveGame::SaveGameProfile profile;
-            SaveGame::Career career;
-            SaveGame::Company company;
-            QList<Statistics::JobRecord> deliveries;
-            /// The game's names in the application's language, for what the save game knows by id.
-            QHash<QString, QHash<QString, QString>> names;
-            /// The repairs the database keeps, the latest first; or, without it (repairsKept false), the save game's.
-            QList<Statistics::RepairRecord> repairs;
-            bool repairsKept = false;
             QString error;
         };
 
@@ -326,8 +290,6 @@ namespace Wheelstar::Ui
         static void migrateUpstreamProfiles();
 
         void storeSession(const Statistics::SessionSummary& summary);
-        void onCareerLoaded();
-        void updateCareer();
         /// Reads the installed games' names into the database in the background, when their archives changed.
         void refreshGameNames();
         void onGameEvent(const Telemetry::Event& event);
@@ -375,8 +337,6 @@ namespace Wheelstar::Ui
         QFutureWatcher<LoadedSessions> m_sessionsWatcher;
         QVariantList m_sessionList;
         QVariantList m_jobList;
-        /// The jobs of the last read, to tell which deliveries of a save game are new.
-        QList<Statistics::JobRecord> m_knownJobs;
 
         // ponytail: looked up once at start; installing the plugin while the application runs needs a restart.
         const bool m_telemetryPluginInstalled = Telemetry::pluginInstalled();
@@ -384,15 +344,8 @@ namespace Wheelstar::Ui
         /// Reads the names of the installed games into the database when their archives changed; true when it wrote.
         QFutureWatcher<bool> m_gameNamesWatcher;
 
-        QList<SaveGame::SaveGameProfile> m_saveGameProfiles;
-        QFutureWatcher<LoadedCareer> m_careerWatcher;
-        std::optional<LoadedCareer> m_career;
-        /// The export of the save game running in the background: empty when it wrote, else why not.
-        QFutureWatcher<QString> m_exportWatcher;
-        QString m_exportTarget;
-        QVariantMap m_careerMap;
-        QVariantMap m_companyMap;
-        QString m_careerError;
+        /// Reads the database's names and repairs, so it comes after m_sessions.
+        CareerController m_career{m_sessions};
         QString m_sessionsError;
         Statistics::JobTracker m_jobTracker;
         /// A session was saved while the database was being read: read again when that is done.
