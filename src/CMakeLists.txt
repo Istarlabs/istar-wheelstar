@@ -117,6 +117,7 @@ target_link_libraries(istar-wheelstar PRIVATE
     KF6::Notifications
     KF6::StatusNotifierItem
     KF6::WindowSystem
+    Istar::Kirigami
 )
 
 install(TARGETS istar-wheelstar ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
