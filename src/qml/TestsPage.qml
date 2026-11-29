@@ -14,11 +14,11 @@ FormCard.FormCardPage {
 
     signal openChart()
 
-    readonly property int stage: Wheelstar.testStage
-    readonly property bool prompt: stage === Wheelstar.MinimumForcePrompt || stage === Wheelstar.LinearityPrompt
-                                   || stage === Wheelstar.StepPrompt
-    readonly property bool busy: stage === Wheelstar.MinimumForceReady || stage === Wheelstar.MinimumForceRunning
-                                 || stage === Wheelstar.Running
+    readonly property int stage: Wheelstar.tests.stage
+    readonly property bool prompt: stage === WheelTests.MinimumForcePrompt || stage === WheelTests.LinearityPrompt
+                                   || stage === WheelTests.StepPrompt
+    readonly property bool busy: stage === WheelTests.MinimumForceReady || stage === WheelTests.MinimumForceRunning
+                                 || stage === WheelTests.Running
 
     title: i18n("Tests")
 
@@ -27,7 +27,7 @@ FormCard.FormCardPage {
             text: i18n("Start new")
             icon.name: "media-playback-start"
             enabled: Wheelstar.hasDevice && !page.busy
-            onTriggered: Wheelstar.startTest()
+            onTriggered: Wheelstar.tests.start()
         },
         Kirigami.Action {
             text: i18n("Import CSV")
@@ -38,16 +38,16 @@ FormCard.FormCardPage {
         Kirigami.Action {
             text: i18n("Export CSV")
             icon.name: "document-export"
-            enabled: Wheelstar.hasTestReport && !page.busy
+            enabled: Wheelstar.tests.hasReport && !page.busy
             onTriggered: {
-                exportDialog.selectedFile = Wheelstar.defaultReportName();
+                exportDialog.selectedFile = Wheelstar.tests.defaultReportName();
                 exportDialog.open();
             }
         },
         Kirigami.Action {
             text: i18n("Open chart")
             icon.name: "office-chart-line"
-            enabled: Wheelstar.hasTestReport && !page.busy
+            enabled: Wheelstar.tests.hasReport && !page.busy
             onTriggered: page.openChart()
         }
     ]
@@ -56,44 +56,44 @@ FormCard.FormCardPage {
         Layout.topMargin: Kirigami.Units.largeSpacing
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.Idle
+            visible: page.stage === WheelTests.Idle
             text: i18n("No test data available. Please, import test data or start a new test.")
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.MinimumForcePrompt
+            visible: page.stage === WheelTests.MinimumForcePrompt
             text: i18n("The lowest torque test measures the minimum force level that the wheel can deliver. Your help is required for this test.")
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.MinimumForceReady || page.stage === Wheelstar.MinimumForceRunning
+            visible: page.stage === WheelTests.MinimumForceReady || page.stage === WheelTests.MinimumForceRunning
             text: i18n("For the duration of this test you have to hold your steering wheel firmly in your hands and move it slowly around its middle position. When you notice a slight resistance or pulsation press any button in the wheel.")
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.MinimumForceReady
+            visible: page.stage === WheelTests.MinimumForceReady
             text: i18n("Press any wheel button when ready to start the test.")
             font.bold: true
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.MinimumForceRunning
+            visible: page.stage === WheelTests.MinimumForceRunning
             text: i18n("Now running the test.")
             font.bold: true
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.LinearityPrompt
+            visible: page.stage === WheelTests.LinearityPrompt
             text: i18n("The linearity test measures the linear force response.")
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.StepPrompt
+            visible: page.stage === WheelTests.StepPrompt
             text: i18n("The step test measures several performance parameters at the highest force levels.")
         }
 
         FormCard.FormSectionText {
-            visible: page.stage === Wheelstar.Running
+            visible: page.stage === WheelTests.Running
             text: i18n("The test is running, please, don't touch the wheel and wait.")
         }
 
@@ -119,24 +119,24 @@ FormCard.FormCardPage {
             QQC2.Button {
                 text: i18n("Back")
                 icon.name: "go-previous"
-                onClicked: Wheelstar.previousTest()
+                onClicked: Wheelstar.tests.previous()
             }
 
             QQC2.Button {
                 text: i18n("Run")
                 icon.name: "media-playback-start"
-                onClicked: Wheelstar.runTest()
+                onClicked: Wheelstar.tests.run()
             }
         }
     }
 
     FormCard.FormHeader {
-        visible: page.stage === Wheelstar.Results
+        visible: page.stage === WheelTests.Results
         title: i18n("Results")
     }
 
     FormCard.FormCard {
-        visible: page.stage === Wheelstar.Results
+        visible: page.stage === WheelTests.Results
 
         Repeater {
             model: [
@@ -158,7 +158,7 @@ FormCard.FormCardPage {
 
                 text: modelData.text
                 trailing: QQC2.Label {
-                    text: Wheelstar.testResults[modelData.key] ?? ""
+                    text: Wheelstar.tests.results[modelData.key] ?? ""
                     font.features: { "tnum": 1 }
                 }
             }
@@ -170,7 +170,7 @@ FormCard.FormCardPage {
 
         title: i18n("CSV file to import")
         nameFilters: [i18n("CSV files (*.csv)")]
-        onAccepted: Wheelstar.importTestReport(selectedFile)
+        onAccepted: Wheelstar.tests.importReport(selectedFile)
     }
 
     FileDialog {
@@ -180,6 +180,6 @@ FormCard.FormCardPage {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "csv"
         nameFilters: [i18n("CSV files (*.csv)")]
-        onAccepted: Wheelstar.exportTestReport(selectedFile)
+        onAccepted: Wheelstar.tests.exportReport(selectedFile)
     }
 }

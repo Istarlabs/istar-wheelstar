@@ -3,13 +3,13 @@
 
 #pragma once
 
-#include "hardwaretest/testanalysis.h"
 #include "savegame/saveimport.h"
 #include "settings/wheelsettings.h"
 #include "statistics/jobtracker.h"
 #include "statistics/sessionrecorder.h"
 #include "statistics/sessionstore.h"
 #include "telemetry/telemetryreceiver.h"
+#include "ui/testcontroller.h"
 
 #include <QFutureWatcher>
 #include <QHash>
@@ -34,11 +34,6 @@ namespace Wheelstar::Device
     class DeviceManager;
     class WheelDevice;
 } // namespace Wheelstar::Device
-
-namespace Wheelstar::HardwareTest
-{
-    class FfbTest;
-} // namespace Wheelstar::HardwareTest
 
 namespace Wheelstar::Ui
 {
@@ -125,9 +120,8 @@ namespace Wheelstar::Ui
 
         Q_PROPERTY(bool commandPending READ commandPending NOTIFY commandChanged)
 
-        Q_PROPERTY(TestStage testStage READ testStage NOTIFY testChanged)
-        Q_PROPERTY(bool hasTestReport READ hasTestReport NOTIFY testChanged)
-        Q_PROPERTY(QVariantMap testResults READ testResults NOTIFY testChanged)
+        /// The hardware tests of the Tests page.
+        Q_PROPERTY(Wheelstar::Ui::TestController* tests READ tests CONSTANT)
 
         /// Whether the Euro Truck Simulator 2 / American Truck Simulator plugin is installed: its package brings the
         /// istar-wheelstar-ets2-plugin command. Without it, the pages about the games have nothing to show.
@@ -158,19 +152,6 @@ namespace Wheelstar::Ui
         Q_PROPERTY(QString careerError READ careerError NOTIFY careerChanged)
 
     public:
-        enum class TestStage
-        {
-            Idle,
-            MinimumForcePrompt,
-            MinimumForceReady,
-            MinimumForceRunning,
-            LinearityPrompt,
-            StepPrompt,
-            Running,
-            Results,
-        };
-        Q_ENUM(TestStage)
-
         Controller(Device::DeviceManager* devices, StartupOptions options, QObject* parent = nullptr);
         ~Controller() override;
 
@@ -216,9 +197,7 @@ namespace Wheelstar::Ui
 
         [[nodiscard]] bool commandPending() const;
 
-        [[nodiscard]] TestStage testStage() const;
-        [[nodiscard]] bool hasTestReport() const;
-        [[nodiscard]] QVariantMap testResults() const;
+        [[nodiscard]] TestController* tests();
 
         [[nodiscard]] bool telemetryActive() const;
         [[nodiscard]] QString telemetryGame() const;
@@ -275,16 +254,6 @@ namespace Wheelstar::Ui
         /// it went. `format` is "json" for JSON, anything else is the text dump.
         Q_INVOKABLE void exportSaveGame(const QUrl& file, const QString& format);
 
-        Q_INVOKABLE void startTest();
-        Q_INVOKABLE void runTest();
-        Q_INVOKABLE void previousTest();
-        Q_INVOKABLE void importTestReport(const QUrl& file);
-        Q_INVOKABLE void exportTestReport(const QUrl& file);
-        Q_INVOKABLE [[nodiscard]] QString defaultReportName() const;
-        /// One of the three result charts - 0 linearity, 1 step position and velocity, 2 acceleration - as
-        /// {duration, left: {from, to, series: [{name, color, values}]}, right: {...}}, every line sampled at the
-        /// same evenly spaced times over `duration` seconds.
-        Q_INVOKABLE [[nodiscard]] QVariantMap chartData(int index) const;
 
     Q_SIGNALS:
         void devicesChanged();
@@ -297,7 +266,6 @@ namespace Wheelstar::Ui
         void buttonSetupChanged();
         void preferencesChanged();
         void commandChanged();
-        void testChanged();
         void telemetryChanged();
         void sessionsChanged();
         void careerChanged();
@@ -376,9 +344,6 @@ namespace Wheelstar::Ui
         void loadPreferences();
         void savePreferences() const;
 
-        void onTestFinished(bool succeeded, const QString& error);
-        void cancelTest();
-
         Device::DeviceManager* m_deviceManager;
         StartupOptions m_options;
         bool m_initialStateUsed = false;
@@ -440,10 +405,6 @@ namespace Wheelstar::Ui
 
         QProcess* m_command = nullptr;
 
-        std::unique_ptr<HardwareTest::FfbTest> m_test;
-        TestStage m_testStage = TestStage::Idle;
-        /// The prompt the running test was started from, to return to when it fails.
-        TestStage m_promptStage = TestStage::Idle;
-        std::optional<HardwareTest::TestAnalysis::Report> m_report;
+        TestController m_tests;
     };
 } // namespace Wheelstar::Ui
