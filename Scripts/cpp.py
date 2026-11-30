@@ -7,7 +7,10 @@ import os
 import runpy
 import sys
 
-SHARED = os.environ.get("DEVSCRIPTS", os.path.expanduser("~/dev/tools/devscripts"))
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHARED = os.environ.get("DEVSCRIPTS") or os.path.expanduser("~/dev/tools/devscripts")
+if not os.path.isdir(os.path.join(SHARED, "shared")):
+    SHARED = os.path.join(PROJECT, ".devscripts")
 GROUPS = os.path.join(SHARED, "shared")
 FOLDERS = sorted(entry.path for entry in os.scandir(GROUPS)
                  if entry.is_dir() and entry.name != "__pycache__") if os.path.isdir(GROUPS) else []
@@ -15,9 +18,9 @@ NAME = os.path.basename(os.path.abspath(__file__))
 TARGET = next((os.path.join(folder, NAME) for folder in FOLDERS if os.path.isfile(os.path.join(folder, NAME))), None)
 
 if TARGET is None:
-    sys.exit(f"refused: {NAME} is not under {GROUPS} - clone the devscripts checkout, "
-             "or point DEVSCRIPTS at it.")
+    sys.exit(f"refused: {NAME} is not under {GROUPS} - run `git submodule update --init`, "
+             "or point DEVSCRIPTS at a devscripts checkout.")
 
-os.environ["DEVSCRIPTS_PROJECT"] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ["DEVSCRIPTS_PROJECT"] = PROJECT
 sys.path[:0] = [SHARED, *FOLDERS]
 runpy.run_path(TARGET, run_name="__main__")
