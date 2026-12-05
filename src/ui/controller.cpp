@@ -92,6 +92,7 @@ namespace Wheelstar::Ui
         connect(&m_telemetry, &TelemetryController::sessionFinished, &m_statistics,
                 &StatisticsController::storeSession);
         connect(&m_telemetry, &TelemetryController::eventReceived, &m_statistics, &StatisticsController::addGameEvent);
+        connect(&m_telemetry, &TelemetryController::lapFinished, &m_statistics, &StatisticsController::storeLap);
         connect(&m_career, &CareerController::message, this, &Controller::message);
         connect(&m_career, &CareerController::jobsWritten, &m_statistics, &StatisticsController::refresh);
         connect(&m_statistics, &StatisticsController::jobsRead, &m_career, &CareerController::setKnownJobs);

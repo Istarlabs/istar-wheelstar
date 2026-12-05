@@ -34,6 +34,10 @@ namespace Wheelstar::Statistics
                     return u"ets2"_s;
                 case Game::AmericanTruckSimulator:
                     return u"ats"_s;
+                case Game::AssettoCorsa:
+                    return u"ac"_s;
+                case Game::AssettoCorsaCompetizione:
+                    return u"acc"_s;
                 case Game::Unknown:
                     break;
             }
@@ -51,6 +55,16 @@ namespace Wheelstar::Statistics
             if (key == "ats"_L1)
             {
                 return Game::AmericanTruckSimulator;
+            }
+
+            if (key == "ac"_L1)
+            {
+                return Game::AssettoCorsa;
+            }
+
+            if (key == "acc"_L1)
+            {
+                return Game::AssettoCorsaCompetizione;
             }
 
             return Game::Unknown;
@@ -358,6 +372,34 @@ namespace Wheelstar::Statistics
                 return error;
             }
 
+            // The laps of the racing games: one row per lap, the samples not kept. Times in milliseconds; the
+            // per-wheel figures as JSON arrays, front left to rear right.
+            error = run(query, uR"(
+                CREATE TABLE IF NOT EXISTS laps (
+                    id %1 PRIMARY KEY,
+                    game TEXT NOT NULL,
+                    car TEXT NOT NULL,
+                    track TEXT NOT NULL,
+                    session_type INTEGER NOT NULL,
+                    finished_at %2 NOT NULL,
+                    lap_number INTEGER NOT NULL,
+                    lap_time INTEGER NOT NULL,
+                    sector_times TEXT NOT NULL,
+                    valid BOOLEAN,
+                    fuel_used DOUBLE PRECISION,
+                    max_speed DOUBLE PRECISION NOT NULL,
+                    tyre_temperatures TEXT NOT NULL,
+                    tyre_pressures TEXT NOT NULL,
+                    brake_temperatures TEXT NOT NULL,
+                    UNIQUE (game, finished_at)
+                )
+            )"_s.arg(identity, timestamp));
+
+            if (!error.isEmpty())
+            {
+                return error;
+            }
+
             // The repairs of the save game's own profit log, which forgets them after a few in-game days. A bill is
             // known by its day and amount; `occurrence` tells equal bills of one day apart.
             return run(query, uR"(
@@ -439,6 +481,24 @@ namespace Wheelstar::Statistics
             constexpr int Stops = 31;
             constexpr int Satisfaction = 32;
         } // namespace JobColumn
+
+        namespace LapColumn
+        {
+            constexpr int GameKey = 0;
+            constexpr int Car = 1;
+            constexpr int Track = 2;
+            constexpr int SessionType = 3;
+            constexpr int FinishedAt = 4;
+            constexpr int LapNumber = 5;
+            constexpr int LapTime = 6;
+            constexpr int SectorTimes = 7;
+            constexpr int Valid = 8;
+            constexpr int FuelUsed = 9;
+            constexpr int MaxSpeed = 10;
+            constexpr int TyreTemperatures = 11;
+            constexpr int TyrePressures = 12;
+            constexpr int BrakeTemperatures = 13;
+        } // namespace LapColumn
 
         namespace EventColumn
         {
@@ -622,7 +682,7 @@ namespace Wheelstar::Statistics
                 file.close();
             }
 
-            // Sessions came first and carry no "record" key; jobs and events say what they are.
+            // Sessions came first and carry no "record" key; jobs, events and laps say what they are.
             std::optional<bool> written;
 
             if (const auto job = JobRecord::fromJson(object))
@@ -632,6 +692,10 @@ namespace Wheelstar::Statistics
             else if (const auto event = GameEventRecord::fromJson(object))
             {
                 written = writeEvent(*event);
+            }
+            else if (const auto lap = LapRecord::fromJson(object))
+            {
+                written = writeLap(*lap);
             }
             else if (const auto summary = SessionSummary::fromJson(object))
             {
@@ -1136,6 +1200,125 @@ namespace Wheelstar::Statistics
             event.to = query.value(To).toString();
             event.amount = query.value(Amount).toLongLong();
             result.append(event);
+        }
+
+        return result;
+    }
+
+    bool SessionStore::writeLap(const LapRecord& lap) const
+    {
+        const ScopedConnection connection(m_connection);
+
+        if (!connection.isOpen() || !createSchema(connection.database()).isEmpty())
+        {
+            return false;
+        }
+
+        const QJsonObject object = lap.toJson();
+        QSqlQuery query(connection.database());
+        query.prepare(uR"(
+            INSERT INTO laps (game, car, track, session_type, finished_at, lap_number, lap_time, sector_times, valid,
+                              fuel_used, max_speed, tyre_temperatures, tyre_pressures, brake_temperatures)
+            VALUES (:game, :car, :track, :session, :finished, :number, :time, :sectors, :valid, :fuel, :maxSpeed,
+                    :tyreTemperatures, :tyrePressures, :brakeTemperatures)
+            ON CONFLICT (game, finished_at) DO NOTHING
+        )"_s);
+        query.bindValue(u":game"_s, gameKey(lap.game));
+        query.bindValue(u":car"_s, lap.car);
+        query.bindValue(u":track"_s, lap.track);
+        query.bindValue(u":session"_s, lap.sessionType);
+        query.bindValue(u":finished"_s, lap.finishedAt.toUTC());
+        query.bindValue(u":number"_s, lap.lapNumber);
+        query.bindValue(u":time"_s, lap.lapTime);
+        query.bindValue(u":sectors"_s, json(object.value(u"sectorTimes"_s)));
+        // Unknown is NULL, not false or 0.
+        query.bindValue(u":valid"_s, lap.valid ? QVariant(*lap.valid) : QVariant(QMetaType::fromType<bool>()));
+        query.bindValue(u":fuel"_s, lap.fuelUsed ? QVariant(*lap.fuelUsed) : QVariant(QMetaType::fromType<double>()));
+        query.bindValue(u":maxSpeed"_s, lap.maxSpeed);
+        query.bindValue(u":tyreTemperatures"_s, json(object.value(u"tyreTemperatures"_s)));
+        query.bindValue(u":tyrePressures"_s, json(object.value(u"tyrePressures"_s)));
+        query.bindValue(u":brakeTemperatures"_s, json(object.value(u"brakeTemperatures"_s)));
+
+        if (!query.exec())
+        {
+            qCWarning(WHEELSTAR) << "Cannot write the lap:" << query.lastError().text();
+            return false;
+        }
+
+        return true;
+    }
+
+    bool SessionStore::saveLap(const LapRecord& lap)
+    {
+        if (writeLap(lap))
+        {
+            flushPending();
+            return true;
+        }
+
+        keepForLater(lap.toJson(), lap.finishedAt, u"lap"_s);
+        return false;
+    }
+
+    std::expected<QList<LapRecord>, QString> SessionStore::laps(int limit) const
+    {
+        const ScopedConnection connection(m_connection);
+
+        if (!connection.isOpen())
+        {
+            return std::unexpected(connection.error());
+        }
+
+        if (const QString error = createSchema(connection.database()); !error.isEmpty())
+        {
+            return std::unexpected(error);
+        }
+
+        QSqlQuery query(connection.database());
+        query.prepare(uR"(
+            SELECT game, car, track, session_type, finished_at, lap_number, lap_time, sector_times, valid, fuel_used,
+                   max_speed, tyre_temperatures, tyre_pressures, brake_temperatures
+            FROM laps ORDER BY finished_at DESC LIMIT :limit
+        )"_s);
+        query.bindValue(u":limit"_s, limit);
+
+        if (!query.exec())
+        {
+            qCWarning(WHEELSTAR) << "Cannot read the laps:" << query.lastError().text();
+            return std::unexpected(query.lastError().text());
+        }
+
+        QList<LapRecord> result;
+        const auto array = [&query](int column)
+        { return QJsonDocument::fromJson(query.value(column).toString().toUtf8()).array(); };
+
+        while (query.next())
+        {
+            using namespace LapColumn;
+
+            // The columns as the JSON a lap is kept in for later, so both are read by one function.
+            const QJsonObject object{
+                {u"record"_s, u"lap"_s},
+                {u"game"_s, static_cast<int>(gameFromKey(query.value(GameKey).toString()))},
+                {u"car"_s, query.value(Car).toString()},
+                {u"track"_s, query.value(Track).toString()},
+                {u"sessionType"_s, query.value(SessionType).toInt()},
+                {u"finishedAt"_s, query.value(FinishedAt).toDateTime().toUTC().toString(Qt::ISODateWithMs)},
+                {u"lapNumber"_s, query.value(LapNumber).toInt()},
+                {u"lapTime"_s, query.value(LapTime).toInt()},
+                {u"sectorTimes"_s, array(SectorTimes)},
+                {u"valid"_s, query.isNull(Valid) ? QJsonValue() : QJsonValue(query.value(Valid).toBool())},
+                {u"fuelUsed"_s, query.isNull(FuelUsed) ? QJsonValue() : QJsonValue(query.value(FuelUsed).toDouble())},
+                {u"maxSpeed"_s, query.value(MaxSpeed).toDouble()},
+                {u"tyreTemperatures"_s, array(TyreTemperatures)},
+                {u"tyrePressures"_s, array(TyrePressures)},
+                {u"brakeTemperatures"_s, array(BrakeTemperatures)},
+            };
+
+            if (const auto lap = LapRecord::fromJson(object))
+            {
+                result.append(*lap);
+            }
         }
 
         return result;

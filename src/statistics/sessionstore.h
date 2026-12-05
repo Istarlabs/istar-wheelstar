@@ -6,6 +6,7 @@
 #include "savegame/saveimport.h"
 #include "statistics/gameeventrecord.h"
 #include "statistics/jobrecord.h"
+#include "statistics/laprecord.h"
 #include "statistics/repairrecord.h"
 #include "statistics/sessionsummary.h"
 
@@ -46,6 +47,8 @@ namespace Wheelstar::Statistics
         /// The same for a job; the same job twice (same end in game time, same companies and cargo) is one row.
         bool saveJob(const JobRecord& job);
         bool saveEvent(const GameEventRecord& event);
+        /// The same for a lap of a racing game; the same lap twice (same game, same crossing of the line) is one row.
+        bool saveLap(const LapRecord& lap);
 
         /// Writes many jobs in one transaction, those already there left out. How many were new, or -1 when the
         /// database could not be written; nothing is kept for later.
@@ -82,10 +85,13 @@ namespace Wheelstar::Statistics
 
         /// The latest fines, tolls and crossings first.
         [[nodiscard]] std::expected<QList<GameEventRecord>, QString> events(int limit = 2000) const;
+        /// The laps of the racing games, the latest first.
+        [[nodiscard]] std::expected<QList<LapRecord>, QString> laps(int limit = 5000) const;
 
     private:
         [[nodiscard]] bool write(const SessionSummary& summary) const;
         [[nodiscard]] bool writeEvent(const GameEventRecord& event) const;
+        [[nodiscard]] bool writeLap(const LapRecord& lap) const;
         void keepForLater(const QJsonObject& object, const QDateTime& when, const QString& kind) const;
 
         DatabaseConnection m_connection;

@@ -24,6 +24,9 @@ Kirigami.ApplicationWindow {
     }
 
     property string currentPage: "wheel"
+    readonly property bool trucksAvailable: Wheelstar.telemetry.pluginInstalled
+    // ponytail: laps recorded earlier show only once the statistics were read, or the bridge is up again.
+    readonly property bool racingAvailable: Wheelstar.telemetry.racingPagesSeen || Wheelstar.statistics.laps.length > 0
 
     function showPage(name: string, component: Component): void {
         currentPage = name;
@@ -73,25 +76,27 @@ Kirigami.ApplicationWindow {
                 checked: root.currentPage === "profiles"
                 onTriggered: root.showPage("profiles", profilesPage)
             },
-            // The pages about Euro Truck Simulator 2 and American Truck Simulator: a section of their own, there only
-            // with the plugin, which is a package of its own.
+            // The drives of every game; there once a game can be recorded: the truck plugin installed, or the racing
+            // games' shared memory seen.
             Kirigami.Action {
                 separator: true
-                visible: Wheelstar.telemetry.pluginInstalled
+                visible: root.trucksAvailable || root.racingAvailable
             },
+            Kirigami.Action {
+                text: i18n("Statistics")
+                icon.name: "office-chart-bar"
+                visible: root.trucksAvailable || root.racingAvailable
+                checkable: true
+                checked: root.currentPage === "statistics"
+                onTriggered: root.showPage("statistics", statisticsPage)
+            },
+            // The pages about Euro Truck Simulator 2 and American Truck Simulator: a section of their own, there only
+            // with the plugin, which is a package of its own.
             Kirigami.Action {
                 text: i18nc("@title the section of the pages about the games", "Truck Simulator")
                 icon.name: "applications-games"
                 enabled: false
                 visible: Wheelstar.telemetry.pluginInstalled
-            },
-            Kirigami.Action {
-                text: i18n("Statistics")
-                icon.name: "office-chart-bar"
-                visible: Wheelstar.telemetry.pluginInstalled
-                checkable: true
-                checked: root.currentPage === "statistics"
-                onTriggered: root.showPage("statistics", statisticsPage)
             },
             Kirigami.Action {
                 text: i18n("Jobs")
@@ -116,6 +121,21 @@ Kirigami.ApplicationWindow {
                 checkable: true
                 checked: root.currentPage === "company"
                 onTriggered: root.showPage("company", companyPage)
+            },
+            // Assetto Corsa and Assetto Corsa Competizione, once their bridge was seen or laps were recorded.
+            Kirigami.Action {
+                text: i18nc("@title the section of the pages about the racing games", "Racing")
+                icon.name: "games-highscores"
+                enabled: false
+                visible: root.racingAvailable
+            },
+            Kirigami.Action {
+                text: i18n("Laps")
+                icon.name: "chronometer"
+                visible: root.racingAvailable
+                checkable: true
+                checked: root.currentPage === "laps"
+                onTriggered: root.showPage("laps", lapsPage)
             },
             Kirigami.Action {
                 separator: true
@@ -208,6 +228,11 @@ Kirigami.ApplicationWindow {
     Component {
         id: statisticsPage
         StatisticsPage {}
+    }
+
+    Component {
+        id: lapsPage
+        LapsPage {}
     }
 
     Component {

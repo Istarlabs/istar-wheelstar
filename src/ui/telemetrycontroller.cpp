@@ -14,6 +14,11 @@ namespace Wheelstar::Ui
         connect(&m_recorder, &Statistics::SessionRecorder::sessionFinished, this,
                 &TelemetryController::sessionFinished);
         connect(&m_receiver, &Telemetry::TelemetryReceiver::eventReceived, this, &TelemetryController::eventReceived);
+        // The racing games feed the same recorder: one game runs at a time.
+        connect(&m_racing, &Telemetry::SharedMemoryReader::changed, this, &TelemetryController::changed);
+        connect(&m_racing, &Telemetry::SharedMemoryReader::packetReceived, &m_recorder,
+                &Statistics::SessionRecorder::add);
+        connect(&m_racing, &Telemetry::SharedMemoryReader::lapCompleted, this, &TelemetryController::lapFinished);
         m_receiver.start();
     }
 
@@ -22,23 +27,28 @@ namespace Wheelstar::Ui
         return m_pluginInstalled;
     }
 
+    bool TelemetryController::racingPagesSeen() const
+    {
+        return m_racing.pagesSeen();
+    }
+
     bool TelemetryController::active() const
     {
-        return m_receiver.isActive();
+        return m_receiver.isActive() || m_racing.isActive();
     }
 
     QString TelemetryController::game() const
     {
-        return gameName(m_receiver.game());
+        return gameName(m_racing.isActive() ? m_racing.game() : m_receiver.game());
     }
 
     double TelemetryController::speed() const
     {
-        return m_receiver.speedKilometresPerHour();
+        return m_racing.isActive() ? m_racing.speedKilometresPerHour() : m_receiver.speedKilometresPerHour();
     }
 
     int TelemetryController::gear() const
     {
-        return m_receiver.gear();
+        return m_racing.isActive() ? m_racing.gear() : m_receiver.gear();
     }
 } // namespace Wheelstar::Ui

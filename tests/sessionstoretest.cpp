@@ -147,6 +147,49 @@ private Q_SLOTS:
         QCOMPARE(store.events()->first().detail, QStringLiteral("speeding"));
     }
 
+    void lapsAreKeptOnceWithWhatIsUnknown()
+    {
+        SessionStore store(connection(QStringLiteral("QSQLITE"), m_directory.filePath(QStringLiteral("laps.sqlite"))),
+                           pending());
+
+        LapRecord lap;
+        lap.game = Game::AssettoCorsaCompetizione;
+        lap.car = QStringLiteral("lamborghini_huracan_gt3_evo");
+        lap.track = QStringLiteral("nurburgring");
+        lap.sessionType = 0;
+        lap.finishedAt = QDateTime(QDate(2026, 12, 5), QTime(21, 9, 44, 200), QTimeZone::UTC);
+        lap.lapNumber = 1;
+        lap.lapTime = 160145;
+        lap.sectorTimes = {83190, 53590, 23365};
+        lap.valid = false;
+        lap.maxSpeed = 238.5;
+        lap.brakeTemperatures = {663.9, 630.1, 339.3, 336.4};
+        QVERIFY(store.saveLap(lap));
+        QVERIFY(store.saveLap(lap));
+
+        // Assetto Corsa's lap: validity and sectors unknown.
+        LapRecord ac = lap;
+        ac.game = Game::AssettoCorsa;
+        ac.sectorTimes.clear();
+        ac.valid.reset();
+        ac.fuelUsed = 2.75;
+        ac.finishedAt = lap.finishedAt.addSecs(200);
+        QVERIFY(store.saveLap(ac));
+
+        const auto laps = store.laps();
+        QVERIFY(laps.has_value());
+        QCOMPARE(laps->size(), 2);
+        QCOMPARE(laps->first().game, Game::AssettoCorsa);
+        QVERIFY(!laps->first().valid.has_value());
+        QCOMPARE(laps->first().fuelUsed, std::optional<double>(2.75));
+        QCOMPARE(laps->last().game, Game::AssettoCorsaCompetizione);
+        QCOMPARE(laps->last().finishedAt, lap.finishedAt);
+        QCOMPARE(laps->last().sectorTimes, lap.sectorTimes);
+        QCOMPARE(laps->last().valid, std::optional<bool>(false));
+        QVERIFY(!laps->last().fuelUsed.has_value());
+        QCOMPARE(laps->last().brakeTemperatures, lap.brakeTemperatures);
+    }
+
     void aJobThatCannotBeWrittenWaitsForLater()
     {
         const QString waiting = m_directory.filePath(QStringLiteral("waiting-jobs"));
