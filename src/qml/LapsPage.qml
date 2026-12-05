@@ -7,28 +7,29 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import net.kurokyuu.wheelstar
 
-/// The laps of Assetto Corsa and Assetto Corsa Competizione for one car on one track, latest first, with the best
-/// valid one at the top.
+/// The laps of Assetto Corsa and Assetto Corsa Competizione for one car on one track, latest first, the best valid one
+/// marked: one row each, and a dialog with the details.
 Kirigami.ScrollablePage {
     id: page
 
     /// The car and track the list shows ("car@track"); empty for the one driven last.
     property string combination: ""
 
-    /// Every car and track driven, the one driven last first, each with a label.
+    /// Every car and track driven, the one driven last first.
     readonly property var combinations: {
         const seen = [];
 
         for (const lap of Wheelstar.statistics.laps) {
             if (!seen.some(entry => entry.key === lap.combination)) {
-                seen.push({ key: lap.combination, label: i18nc("@item car on a track", "%1 · %2", lap.car, lap.track) });
+                seen.push({ key: lap.combination, car: lap.car, track: lap.track, game: lap.game,
+                            label: i18nc("@item car on a track", "%1 · %2", lap.car, lap.track) });
             }
         }
 
         return seen;
     }
-    readonly property string shownCombination: combination !== "" ? combination : (combinations.length > 0 ? combinations[0].key : "")
-    readonly property var shown: Wheelstar.statistics.laps.filter(lap => lap.combination === shownCombination)
+    readonly property var current: combinations.find(entry => entry.key === combination) ?? combinations[0] ?? null
+    readonly property var shown: current === null ? [] : Wheelstar.statistics.laps.filter(lap => lap.combination === current.key)
     /// The fastest lap that counts: a valid one, or for Assetto Corsa, which does not say, any.
     readonly property var best: {
         let fastest = null;
@@ -42,6 +43,11 @@ Kirigami.ScrollablePage {
         return fastest;
     }
 
+    /// The widths of the columns, shared by the headings and the rows so they line up.
+    readonly property real sectorsWidth: Kirigami.Units.gridUnit * 12
+    readonly property real fuelWidth: Kirigami.Units.gridUnit * 4
+    readonly property real timeWidth: Kirigami.Units.gridUnit * 5
+
     /// Milliseconds as the games show a lap: "1:43.210".
     function formatLapTime(milliseconds: int): string {
         const minutes = Math.floor(milliseconds / 60000);
@@ -52,11 +58,6 @@ Kirigami.ScrollablePage {
     /// A sector's milliseconds as seconds: "38.402".
     function formatSector(milliseconds: int): string {
         return (milliseconds / 1000).toLocaleString(Qt.locale(), "f", 3);
-    }
-
-    /// Four values front left to rear right, rounded, as "FL/FR/RL/RR".
-    function formatWheels(values: var, decimals: int): string {
-        return values.map(value => value.toLocaleString(Qt.locale(), "f", decimals)).join(" / ");
     }
 
     title: i18n("Laps")
@@ -85,15 +86,31 @@ Kirigami.ScrollablePage {
 
             RowLayout {
                 Layout.margins: Kirigami.Units.largeSpacing
+                Layout.bottomMargin: 0
                 spacing: Kirigami.Units.largeSpacing
 
-                QQC2.Label {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    // i18n: %1 the number of laps, %2 the best lap time
-                    text: page.best ? i18np("%1 lap · best %2", "%1 laps · best %2", list.count, page.formatLapTime(page.best.lapTime))
-                                    : i18np("%1 lap · no valid lap yet", "%1 laps · no valid lap yet", list.count)
-                    font.bold: true
-                    elide: Text.ElideRight
+                    spacing: 0
+
+                    Kirigami.Heading {
+                        Layout.fillWidth: true
+                        level: 3
+                        text: page.current ? i18nc("@title car on a track", "%1 · %2", page.current.car, page.current.track) : ""
+                        elide: Text.ElideRight
+                    }
+
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        // i18n: %1 the number of laps, %2 the game, %3 the best lap's time, %4 its number
+                        text: page.current === null ? ""
+                              : page.best ? i18np("%2 · %1 lap · best lap %3 (lap %4)", "%2 · %1 laps · best lap %3 (lap %4)", list.count,
+                                                  page.current.game, page.formatLapTime(page.best.lapTime), page.best.lapNumber)
+                                          : i18np("%2 · %1 lap · no valid lap yet", "%2 · %1 laps · no valid lap yet", list.count,
+                                                  page.current.game)
+                        color: Kirigami.Theme.disabledTextColor
+                        elide: Text.ElideRight
+                    }
                 }
 
                 QQC2.ComboBox {
@@ -102,6 +119,43 @@ Kirigami.ScrollablePage {
                     valueRole: "key"
                     model: page.combinations
                     onActivated: page.combination = currentValue
+                }
+            }
+
+            // The column headings, at the rows' widths.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.largeSpacing
+                Layout.rightMargin: Kirigami.Units.largeSpacing
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                spacing: Kirigami.Units.largeSpacing
+
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: i18nc("@title:column", "Lap")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.disabledTextColor
+                }
+                QQC2.Label {
+                    Layout.preferredWidth: page.sectorsWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: i18nc("@title:column the sectors' own times, in seconds", "Sectors (s)")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.disabledTextColor
+                }
+                QQC2.Label {
+                    Layout.preferredWidth: page.fuelWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: i18nc("@title:column fuel used in the lap", "Fuel")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.disabledTextColor
+                }
+                QQC2.Label {
+                    Layout.preferredWidth: page.timeWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: i18nc("@title:column", "Lap time")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.disabledTextColor
                 }
             }
 
@@ -116,27 +170,13 @@ Kirigami.ScrollablePage {
             required property var modelData
 
             readonly property bool isBest: page.best !== null && modelData.finishedAt.getTime() === page.best.finishedAt.getTime()
+            readonly property bool invalid: modelData.valid === false
 
             width: ListView.view.width
+            onClicked: details.show(modelData)
 
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
-
-                Kirigami.Icon {
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                    // Assetto Corsa does not say whether a lap is valid: no icon then.
-                    visible: item.modelData.valid !== null && item.modelData.valid !== undefined
-                    source: item.modelData.valid ? "checkmark" : "dialog-cancel"
-                    color: item.modelData.valid ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
-
-                    QQC2.ToolTip.visible: hovered.hovered
-                    QQC2.ToolTip.text: item.modelData.valid ? i18n("Valid lap") : i18n("Invalid lap: track limits or a penalty")
-
-                    HoverHandler {
-                        id: hovered
-                    }
-                }
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -144,44 +184,53 @@ Kirigami.ScrollablePage {
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        // i18n: %1 the lap's number, %2 the session type, %3 when it was driven
-                        text: i18n("Lap %1 · %2 · %3", item.modelData.lapNumber, item.modelData.session,
-                                   Qt.formatDateTime(item.modelData.finishedAt, Qt.locale(), Locale.ShortFormat))
+                        // i18n: %1 the lap's number, %2 the session type
+                        text: i18n("Lap %1 · %2", item.modelData.lapNumber, item.modelData.session)
                         font.bold: item.isBest
                         elide: Text.ElideRight
                     }
 
                     QQC2.Label {
                         Layout.fillWidth: true
-                        // i18n: the tyres' mean core temperatures and pressures over the lap, and the hottest each brake got
-                        text: i18n("Tyres %1 °C, %2 psi · brakes up to %3 °C", page.formatWheels(item.modelData.tyreTemperatures, 0),
-                                   page.formatWheels(item.modelData.tyrePressures, 1), page.formatWheels(item.modelData.brakeTemperatures, 0))
-                        color: Kirigami.Theme.disabledTextColor
+                        text: {
+                            const when = Qt.formatDateTime(item.modelData.finishedAt, Qt.locale(), Locale.ShortFormat);
+
+                            if (item.isBest) {
+                                return i18nc("@info the lap's date, and that it is the fastest valid one", "%1 · best lap", when);
+                            }
+
+                            return item.invalid ? i18nc("@info the lap's date, and that the game did not count it", "%1 · invalid (track limits or penalty)", when)
+                                                : when;
+                        }
+                        color: item.invalid ? Kirigami.Theme.negativeTextColor
+                                            : item.isBest ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.disabledTextColor
                         elide: Text.ElideRight
                     }
                 }
 
                 QQC2.Label {
+                    Layout.preferredWidth: page.sectorsWidth
+                    horizontalAlignment: Text.AlignRight
                     // Sectors only where the game's are known (ACC).
-                    visible: item.modelData.sectorTimes.length > 0
-                    text: item.modelData.sectorTimes.map(sector => page.formatSector(sector)).join("  ")
+                    text: item.modelData.sectorTimes.length > 0 ? item.modelData.sectorTimes.map(sector => page.formatSector(sector)).join("  ") : "–"
                     color: Kirigami.Theme.disabledTextColor
                     font.features: { "tnum": 1 }
                 }
 
                 QQC2.Label {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
+                    Layout.preferredWidth: page.fuelWidth
                     horizontalAlignment: Text.AlignRight
-                    text: item.modelData.fuelUsed === null || item.modelData.fuelUsed === undefined
-                          ? "–" : i18n("%1 l", item.modelData.fuelUsed.toLocaleString(Qt.locale(), "f", 2))
+                    // Nothing is a lap with refuelling, 0 a session without consumption: neither says anything.
+                    text: item.modelData.fuelUsed ? i18n("%1 l", item.modelData.fuelUsed.toLocaleString(Qt.locale(), "f", 2)) : "–"
                     font.features: { "tnum": 1 }
                 }
 
                 QQC2.Label {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                    Layout.preferredWidth: page.timeWidth
                     horizontalAlignment: Text.AlignRight
                     text: page.formatLapTime(item.modelData.lapTime)
                     font.bold: item.isBest
+                    font.strikeout: item.invalid
                     font.features: { "tnum": 1 }
                     color: item.isBest ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.textColor
                 }
@@ -204,5 +253,12 @@ Kirigami.ScrollablePage {
                          ? Wheelstar.statistics.error
                          : i18n("Drive Assetto Corsa or Assetto Corsa Competizione with the shared memory bridge running: every completed lap shows up here.")
         }
+    }
+
+    LapDialog {
+        id: details
+
+        formatLapTime: page.formatLapTime
+        formatSector: page.formatSector
     }
 }

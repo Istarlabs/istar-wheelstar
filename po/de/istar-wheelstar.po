@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-wheelstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 21:46+0100\n"
+"POT-Creation-Date: 2026-12-05 22:35+0100\n"
 "PO-Revision-Date: 2026-11-07 23:52+0100\n"
 "Last-Translator: Pascal Klose <istarlabs_dev@proton.me>\n"
 "Language-Team: none\n"
@@ -977,8 +977,9 @@ msgstr "Bremse"
 msgid "Accel."
 msgstr "Gas"
 
-#: src/qml/InputPanel.qml:173 src/qml/SessionDialog.qml:142
-#: src/qml/SessionDialog.qml:147 src/qml/StatisticsPage.qml:154
+#: src/qml/InputPanel.qml:173 src/qml/LapDialog.qml:125
+#: src/qml/SessionDialog.qml:142 src/qml/SessionDialog.qml:147
+#: src/qml/StatisticsPage.qml:154
 #, kde-format
 msgid "%1 km/h"
 msgstr "%1 km/h"
@@ -1260,7 +1261,7 @@ msgstr[1] "%1 Haltestellen"
 msgid "Jobs"
 msgstr "Aufträge"
 
-#: src/qml/JobsPage.qml:184 src/qml/LapsPage.qml:66
+#: src/qml/JobsPage.qml:184 src/qml/LapsPage.qml:67
 #: src/qml/StatisticsPage.qml:62 src/qml/WheelPage.qml:20
 #, kde-format
 msgid "Refresh"
@@ -1403,70 +1404,200 @@ msgid_plural "driven %1 times"
 msgstr[0] "einmal gefahren"
 msgstr[1] "%1-mal gefahren"
 
-#: src/qml/LapsPage.qml:24
+#: src/qml/LapDialog.qml:36
+#, kde-format
+msgctxt "@label the car's left side"
+msgid "left"
+msgstr "links"
+
+#: src/qml/LapDialog.qml:42
+#, kde-format
+msgctxt "@label the car's right side"
+msgid "right"
+msgstr "rechts"
+
+#: src/qml/LapDialog.qml:47
+#, kde-format
+msgctxt "@label the front axle of the car"
+msgid "Front"
+msgstr "Vorne"
+
+#: src/qml/LapDialog.qml:63
+#, kde-format
+msgctxt "@label the rear axle of the car"
+msgid "Rear"
+msgstr "Hinten"
+
+#. i18n: %1 the lap's number, %2 the car, %3 the track
+#: src/qml/LapDialog.qml:86
+#, kde-format
+msgid "Lap %1 · %2 · %3"
+msgstr "Runde %1 · %2 · %3"
+
+#: src/qml/LapDialog.qml:93
+#, kde-format
+msgid "Lap time:"
+msgstr "Rundenzeit:"
+
+#: src/qml/LapDialog.qml:100
+#, kde-format
+msgid "Counted:"
+msgstr "Gewertet:"
+
+#: src/qml/LapDialog.qml:102
+#, kde-format
+msgid "Yes, a valid lap"
+msgstr "Ja, eine gültige Runde"
+
+#: src/qml/LapDialog.qml:103
+#, kde-format
+msgid ""
+"No: the game did not count it (track limits or a penalty), so it is no best "
+"lap"
+msgstr "Nein: Das Spiel hat sie nicht gewertet (Streckenbegrenzung oder Strafe), sie zählt nicht als Bestzeit"
+
+#: src/qml/LapDialog.qml:110
+#, kde-format
+msgid "Sectors:"
+msgstr "Sektoren:"
+
+#. i18n: the sectors' own times, "S1 38.402 · S2 41.117 · S3 23.691"
+#: src/qml/LapDialog.qml:113
+#, kde-format
+msgctxt "@item a sector's time"
+msgid "S%1 %2"
+msgstr "S%1 %2"
+
+#: src/qml/LapDialog.qml:119
+#, kde-format
+msgid "Session:"
+msgstr "Session:"
+
+#: src/qml/LapDialog.qml:124 src/qml/SessionDialog.qml:146
+#, kde-format
+msgid "Top speed:"
+msgstr "Höchsttempo:"
+
+#: src/qml/LapDialog.qml:129 src/qml/SessionDialog.qml:209
+#, kde-format
+msgid "Fuel:"
+msgstr "Kraftstoff:"
+
+#: src/qml/LapDialog.qml:131 src/qml/LapsPage.qml:224
+#: src/qml/SessionDialog.qml:212
+#, kde-format
+msgid "%1 l"
+msgstr "%1 l"
+
+#: src/qml/LapDialog.qml:132
+#, kde-format
+msgid "not known (refuelled, or no consumption in this session)"
+msgstr "unbekannt (nachgetankt, oder kein Verbrauch in dieser Session)"
+
+#: src/qml/LapDialog.qml:137
+#, kde-format
+msgid "Tyres and brakes, as on the car seen from above"
+msgstr "Reifen und Bremsen, wie am Auto von oben gesehen"
+
+#: src/qml/LapDialog.qml:141
+#, kde-format
+msgid "Tyre temperature, mean over the lap:"
+msgstr "Reifentemperatur, Mittel über die Runde:"
+
+#: src/qml/LapDialog.qml:147
+#, kde-format
+msgid "Tyre pressure, mean over the lap:"
+msgstr "Reifendruck, Mittel über die Runde:"
+
+#: src/qml/LapDialog.qml:154
+#, kde-format
+msgid "Brake temperature, the hottest:"
+msgstr "Bremstemperatur, die höchste:"
+
+#: src/qml/LapsPage.qml:25
 #, kde-format
 msgctxt "@item car on a track"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: src/qml/LapsPage.qml:62 src/qml/Main.qml:133
+#: src/qml/LapsPage.qml:63 src/qml/Main.qml:133
 #, kde-format
 msgid "Laps"
 msgstr "Runden"
 
-#. i18n: %1 the number of laps, %2 the best lap time
-#: src/qml/LapsPage.qml:93
+#: src/qml/LapsPage.qml:99
 #, kde-format
-msgid "%1 lap · best %2"
-msgid_plural "%1 laps · best %2"
-msgstr[0] "%1 Runde · Bestzeit %2"
-msgstr[1] "%1 Runden · Bestzeit %2"
+msgctxt "@title car on a track"
+msgid "%1 · %2"
+msgstr "%1 · %2"
 
-#: src/qml/LapsPage.qml:94
+#: src/qml/LapsPage.qml:107
 #, kde-format
-msgid "%1 lap · no valid lap yet"
-msgid_plural "%1 laps · no valid lap yet"
-msgstr[0] "%1 Runde · noch keine gültige"
-msgstr[1] "%1 Runden · noch keine gültige"
+msgid "%2 · %1 lap · best lap %3 (lap %4)"
+msgid_plural "%2 · %1 laps · best lap %3 (lap %4)"
+msgstr[0] "%2 · %1 Runde · Bestzeit %3 (Runde %4)"
+msgstr[1] "%2 · %1 Runden · Bestzeit %3 (Runde %4)"
 
-#: src/qml/LapsPage.qml:134
+#: src/qml/LapsPage.qml:109
 #, kde-format
-msgid "Invalid lap: track limits or a penalty"
-msgstr "Ungültige Runde: Streckenbegrenzung oder Strafe"
+msgid "%2 · %1 lap · no valid lap yet"
+msgid_plural "%2 · %1 laps · no valid lap yet"
+msgstr[0] "%2 · %1 Runde · noch keine gültige"
+msgstr[1] "%2 · %1 Runden · noch keine gültige"
 
-#: src/qml/LapsPage.qml:134
+#: src/qml/LapsPage.qml:135
 #, kde-format
-msgid "Valid lap"
-msgstr "Gültige Runde"
+msgctxt "@title:column"
+msgid "Lap"
+msgstr "Runde"
 
-#. i18n: %1 the lap's number, %2 the session type, %3 when it was driven
-#: src/qml/LapsPage.qml:148
+#: src/qml/LapsPage.qml:142
 #, kde-format
-msgid "Lap %1 · %2 · %3"
-msgstr "Runde %1 · %2 · %3"
+msgctxt "@title:column the sectors' own times, in seconds"
+msgid "Sectors (s)"
+msgstr "Sektoren (s)"
 
-#. i18n: the tyres' mean core temperatures and pressures over the lap, and the hottest each brake got
-#: src/qml/LapsPage.qml:157
+#: src/qml/LapsPage.qml:149
 #, kde-format
-msgid "Tyres %1 °C, %2 psi · brakes up to %3 °C"
-msgstr "Reifen %1 °C, %2 psi · Bremsen bis %3 °C"
+msgctxt "@title:column fuel used in the lap"
+msgid "Fuel"
+msgstr "Kraftstoff"
 
-#: src/qml/LapsPage.qml:176 src/qml/SessionDialog.qml:212
+#: src/qml/LapsPage.qml:156
 #, kde-format
-msgid "%1 l"
-msgstr "%1 l"
+msgctxt "@title:column"
+msgid "Lap time"
+msgstr "Rundenzeit"
+
+#. i18n: %1 the lap's number, %2 the session type
+#: src/qml/LapsPage.qml:188
+#, kde-format
+msgid "Lap %1 · %2"
+msgstr "Runde %1 · %2"
+
+#: src/qml/LapsPage.qml:199
+#, kde-format
+msgctxt "@info the lap's date, and that it is the fastest valid one"
+msgid "%1 · best lap"
+msgstr "%1 · Bestzeit"
 
 #: src/qml/LapsPage.qml:202
+#, kde-format
+msgctxt "@info the lap's date, and that the game did not count it"
+msgid "%1 · invalid (track limits or penalty)"
+msgstr "%1 · ungültig (Streckenbegrenzung oder Strafe)"
+
+#: src/qml/LapsPage.qml:251
 #, kde-format
 msgid "No laps recorded yet"
 msgstr "Noch keine Runden erfasst"
 
-#: src/qml/LapsPage.qml:202 src/qml/StatisticsPage.qml:171
+#: src/qml/LapsPage.qml:251 src/qml/StatisticsPage.qml:171
 #, kde-format
 msgid "The statistics cannot be read"
 msgstr "Die Statistik kann nicht gelesen werden"
 
-#: src/qml/LapsPage.qml:205
+#: src/qml/LapsPage.qml:254
 #, kde-format
 msgid ""
 "Drive Assetto Corsa or Assetto Corsa Competizione with the shared memory "
@@ -1625,11 +1756,6 @@ msgstr "In Bewegung:"
 msgid "Average speed:"
 msgstr "Durchschnittstempo:"
 
-#: src/qml/SessionDialog.qml:146
-#, kde-format
-msgid "Top speed:"
-msgstr "Höchsttempo:"
-
 #: src/qml/SessionDialog.qml:151
 #, kde-format
 msgid "Steering corrections:"
@@ -1692,11 +1818,6 @@ msgstr "Retarder:"
 #, kde-format
 msgid "Engine brake:"
 msgstr "Motorbremse:"
-
-#: src/qml/SessionDialog.qml:209
-#, kde-format
-msgid "Fuel:"
-msgstr "Kraftstoff:"
 
 #. i18n: %1 litres burnt, %2 litres per 100 km of the game's distance
 #: src/qml/SessionDialog.qml:214
@@ -2710,6 +2831,10 @@ msgstr "Winkelbeschleunigung (roh)"
 #, kde-format
 msgid "Angular acceleration (smoothed)"
 msgstr "Winkelbeschleunigung (geglättet)"
+
+#, kde-format
+#~ msgid "Tyres %1 °C, %2 psi · brakes up to %3 °C"
+#~ msgstr "Reifen %1 °C, %2 psi · Bremsen bis %3 °C"
 
 #, kde-format
 #~ msgid "Pascal Klose"

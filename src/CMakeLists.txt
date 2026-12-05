@@ -98,6 +98,7 @@ qt_add_qml_module(istar-wheelstar
         qml/JobsPage.qml
         qml/JobDialog.qml
         qml/LapsPage.qml
+        qml/LapDialog.qml
         qml/CareerPage.qml
         qml/CompanyPage.qml
         qml/SettingsPage.qml
