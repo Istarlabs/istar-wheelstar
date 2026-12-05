@@ -27,6 +27,8 @@ namespace Wheelstar::Ui
         Q_PROPERTY(QVariantList sessions READ sessions NOTIFY changed)
         /// The jobs, latest first by the game's clock, each as a map; read with the sessions.
         Q_PROPERTY(QVariantList jobs READ jobs NOTIFY changed)
+        /// The laps of the racing games, latest first, each as a map; read with the sessions.
+        Q_PROPERTY(QVariantList laps READ laps NOTIFY changed)
         Q_PROPERTY(bool loading READ loading NOTIFY changed)
         /// Why the database could not be read; empty when it could.
         Q_PROPERTY(QString error READ error NOTIFY changed)
@@ -37,6 +39,7 @@ namespace Wheelstar::Ui
 
         [[nodiscard]] QVariantList sessions() const;
         [[nodiscard]] QVariantList jobs() const;
+        [[nodiscard]] QVariantList laps() const;
         [[nodiscard]] bool loading() const;
         [[nodiscard]] QString error() const;
 
@@ -49,6 +52,8 @@ namespace Wheelstar::Ui
 
         /// Saves a drive the recorder finished.
         void storeSession(const Statistics::SessionSummary& summary);
+        /// Saves a lap of a racing game.
+        void storeLap(const Statistics::LapRecord& lap);
         /// Saves the job or the cost an event of the game finishes.
         void addGameEvent(const Telemetry::Event& event);
         /// Reads the installed games' names into the database in the background, when their archives changed.
@@ -66,6 +71,7 @@ namespace Wheelstar::Ui
             QList<Statistics::SessionSummary> sessions;
             QList<Statistics::JobRecord> jobs;
             QList<Statistics::GameEventRecord> events;
+            QList<Statistics::LapRecord> laps;
             QString error;
         };
 
@@ -78,6 +84,7 @@ namespace Wheelstar::Ui
         QFutureWatcher<bool> m_gameNamesWatcher;
         QVariantList m_sessions;
         QVariantList m_jobs;
+        QVariantList m_laps;
         QString m_error;
         /// A session was saved while the database was being read: read again when that is done.
         bool m_stale = false;

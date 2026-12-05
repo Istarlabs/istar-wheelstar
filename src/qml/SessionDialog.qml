@@ -179,7 +179,7 @@ Kirigami.Dialog {
             }
 
             QQC2.Label {
-                visible: dialog.details !== null
+                visible: dialog.details !== null && dialog.session.truck
                 Kirigami.FormData.label: i18n("Over the speed limit:")
                 // i18n: %1 the share of the distance driven more than 5 km/h over the limit, %2 the largest excess
                 text: dialog.details ? i18n("%1 % of the distance, at most %2 km/h over", Math.round(dialog.details.speedingDistance * 100),
@@ -187,19 +187,19 @@ Kirigami.Dialog {
             }
 
             QQC2.Label {
-                visible: dialog.details !== null
+                visible: dialog.details !== null && dialog.session.truck
                 Kirigami.FormData.label: i18n("Cruise control:")
                 text: dialog.details ? i18n("%1 % of the time moving", Math.round(dialog.details.cruiseControl * 100)) : ""
             }
 
             QQC2.Label {
-                visible: dialog.details !== null
+                visible: dialog.details !== null && dialog.session.truck
                 Kirigami.FormData.label: i18n("Retarder:")
                 text: dialog.details ? i18n("%1 % of the time moving", Math.round(dialog.details.retarder * 100)) : ""
             }
 
             QQC2.Label {
-                visible: dialog.details !== null
+                visible: dialog.details !== null && dialog.session.truck
                 Kirigami.FormData.label: i18n("Engine brake:")
                 text: dialog.details ? i18n("%1 % of the time moving", Math.round(dialog.details.motorBrake * 100)) : ""
             }
@@ -216,7 +216,7 @@ Kirigami.Dialog {
             }
 
             QQC2.Label {
-                visible: dialog.details !== null
+                visible: dialog.details !== null && dialog.session.truck
                 Kirigami.FormData.label: i18n("Damage:")
                 // i18n: how much the truck's wear and the cargo's damage rose during the drive, in percent
                 text: dialog.details ? i18n("truck +%1 %, cargo +%2 %", (dialog.details.truckWear * 100).toLocaleString(Qt.locale(), "f", 1),

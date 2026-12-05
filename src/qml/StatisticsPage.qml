@@ -7,7 +7,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import net.kurokyuu.wheelstar
 
-/// The drives the telemetry plugin reported, newest first: one row each, and a dialog with the details.
+/// The drives of the games, newest first - the truck plugin's and the racing games' shared memory's: one row each,
+/// and a dialog with the details.
 Kirigami.ScrollablePage {
     id: page
 
@@ -170,7 +171,7 @@ Kirigami.ScrollablePage {
             text: Wheelstar.statistics.error.length > 0 ? i18n("The statistics cannot be read") : i18n("No drives recorded yet")
             explanation: Wheelstar.statistics.error.length > 0
                          ? Wheelstar.statistics.error
-                         : i18n("Install the telemetry plugin for Euro Truck Simulator 2 or American Truck Simulator, then drive: every drive of 30 seconds or more shows up here.")
+                         : i18n("Install the telemetry plugin for Euro Truck Simulator 2 or American Truck Simulator, or run the shared memory bridge for Assetto Corsa or Assetto Corsa Competizione, then drive: every drive of 30 seconds or more shows up here.")
         }
     }
 

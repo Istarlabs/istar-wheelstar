@@ -4,6 +4,9 @@
 #include "ui/gametext.h"
 #include "wheelstarsettings.h"
 
+#include "acdata/cars.h"
+#include "acdata/pages.h"
+
 #include <KLocalizedString>
 
 #include <QHash>
@@ -21,6 +24,10 @@ namespace Wheelstar::Ui
                 return u"Euro Truck Simulator 2"_s;
             case Telemetry::Game::AmericanTruckSimulator:
                 return u"American Truck Simulator"_s;
+            case Telemetry::Game::AssettoCorsa:
+                return u"Assetto Corsa"_s;
+            case Telemetry::Game::AssettoCorsaCompetizione:
+                return u"Assetto Corsa Competizione"_s;
             case Telemetry::Game::Unknown:
                 break;
         }
@@ -31,6 +38,55 @@ namespace Wheelstar::Ui
     QString currency(Telemetry::Game game)
     {
         return game == Telemetry::Game::AmericanTruckSimulator ? u"$"_s : u"€"_s;
+    }
+
+    bool isTruckGame(Telemetry::Game game)
+    {
+        return game == Telemetry::Game::EuroTruckSimulator2 || game == Telemetry::Game::AmericanTruckSimulator;
+    }
+
+    QString carName(Telemetry::Game game, const QString& id)
+    {
+        if (game == Telemetry::Game::AssettoCorsaCompetizione)
+        {
+            if (const auto car = AcData::accCar(id))
+            {
+                return car->name.toString();
+            }
+        }
+
+        return nameFromId(id);
+    }
+
+    QString sessionTypeName(int sessionType)
+    {
+        using AcData::SessionType;
+
+        switch (static_cast<SessionType>(sessionType))
+        {
+            case SessionType::Practice:
+                return i18nc("@item racing session type", "Practice");
+            case SessionType::Qualify:
+                return i18nc("@item racing session type", "Qualifying");
+            case SessionType::Race:
+                return i18nc("@item racing session type", "Race");
+            case SessionType::Hotlap:
+                return i18nc("@item racing session type", "Hotlap");
+            case SessionType::TimeAttack:
+                return i18nc("@item racing session type", "Time attack");
+            case SessionType::Drift:
+                return i18nc("@item racing session type", "Drift");
+            case SessionType::Drag:
+                return i18nc("@item racing session type", "Drag");
+            case SessionType::Hotstint:
+                return i18nc("@item racing session type", "Hotstint");
+            case SessionType::HotstintSuperpole:
+                return i18nc("@item racing session type", "Hotstint Superpole");
+            case SessionType::Unknown:
+                break;
+        }
+
+        return i18nc("@item racing session type the game did not name", "Session %1", sessionType);
     }
 
     QString gameLanguage()

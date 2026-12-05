@@ -27,6 +27,10 @@ namespace Wheelstar::Telemetry
         Unknown = 0,
         EuroTruckSimulator2 = 1,
         AmericanTruckSimulator = 2,
+        /// The racing games, which have no plugin: the application reads their shared memory and fills a Packet
+        /// itself. The plugin never sends these.
+        AssettoCorsa = 3,
+        AssettoCorsaCompetizione = 4,
     };
 
 #pragma pack(push, 1)

@@ -30,6 +30,10 @@ add_library(wheelstar-core STATIC
     statistics/repairrecord.h
     statistics/jobtracker.cpp
     statistics/jobtracker.h
+    statistics/laprecord.cpp
+    statistics/laprecord.h
+    statistics/laptracker.cpp
+    statistics/laptracker.h
     statistics/sessionaccumulator.cpp
     statistics/sessionaccumulator.h
     statistics/sessionrecorder.cpp
@@ -38,6 +42,10 @@ add_library(wheelstar-core STATIC
     statistics/sessionstore.h
     statistics/sessionsummary.cpp
     statistics/sessionsummary.h
+    telemetry/racingframe.cpp
+    telemetry/racingframe.h
+    telemetry/sharedmemoryreader.cpp
+    telemetry/sharedmemoryreader.h
     telemetry/telemetryreceiver.cpp
     telemetry/telemetryreceiver.h
 )
@@ -54,6 +62,7 @@ target_link_libraries(wheelstar-core PUBLIC
     PkgConfig::UDEV
     tomlplusplus::tomlplusplus
     IstarTruckData::TruckData
+    IstarAcData::AcData
 )
 
 add_executable(istar-wheelstar
@@ -88,6 +97,8 @@ qt_add_qml_module(istar-wheelstar
         qml/SessionDialog.qml
         qml/JobsPage.qml
         qml/JobDialog.qml
+        qml/LapsPage.qml
+        qml/LapDialog.qml
         qml/CareerPage.qml
         qml/CompanyPage.qml
         qml/SettingsPage.qml

@@ -227,6 +227,9 @@ namespace Wheelstar::Ui
             }
 
             return {
+                // The truck games' figures (speed limit, cruise control, retarder, wear, cargo) mean nothing for a
+                // racing game's drive, which leaves them at 0.
+                {u"truck"_s, isTruckGame(session.game)},
                 {u"events"_s, during},
                 {u"details"_s, session.detailed ? QVariant(details) : QVariant()},
                 {u"game"_s, gameName(session.game)},
@@ -251,6 +254,47 @@ namespace Wheelstar::Ui
                 {u"brake"_s, share(session.brakeSeconds, moving)},
                 {u"steering"_s, steering},
                 {u"gears"_s, gears},
+            };
+        }
+
+        QVariantMap lapToVariant(const Statistics::LapRecord& lap)
+        {
+            const auto wheels = [](const Statistics::LapRecord::Wheels& values)
+            {
+                QVariantList list;
+
+                for (const double value : values)
+                {
+                    list.append(value);
+                }
+
+                return list;
+            };
+
+            QVariantList sectors;
+
+            for (const qint32 sector : lap.sectorTimes)
+            {
+                sectors.append(sector);
+            }
+
+            return {
+                {u"game"_s, gameName(lap.game)},
+                {u"car"_s, carName(lap.game, lap.car)},
+                {u"track"_s, nameFromId(lap.track)},
+                // Where one lap is compared with another: the same car on the same track.
+                {u"combination"_s, QString(lap.car + u'@' + lap.track)},
+                {u"session"_s, sessionTypeName(lap.sessionType)},
+                {u"finishedAt"_s, lap.finishedAt.toLocalTime()},
+                {u"lapNumber"_s, lap.lapNumber},
+                {u"lapTime"_s, lap.lapTime},
+                {u"sectorTimes"_s, sectors},
+                {u"valid"_s, lap.valid ? QVariant(*lap.valid) : QVariant()},
+                {u"fuelUsed"_s, lap.fuelUsed ? QVariant(*lap.fuelUsed) : QVariant()},
+                {u"maxKmh"_s, lap.maxSpeed},
+                {u"tyreTemperatures"_s, wheels(lap.tyreTemperatures)},
+                {u"tyrePressures"_s, wheels(lap.tyrePressures)},
+                {u"brakeTemperatures"_s, wheels(lap.brakeTemperatures)},
             };
         }
     } // namespace
@@ -321,6 +365,24 @@ namespace Wheelstar::Ui
         return m_jobs;
     }
 
+    QVariantList StatisticsController::laps() const
+    {
+        return m_laps;
+    }
+
+    void StatisticsController::storeLap(const Statistics::LapRecord& lap)
+    {
+        if (m_store.saveLap(lap))
+        {
+            qCInfo(WHEELSTAR) << "Saved lap" << lap.lapNumber << "on" << lap.track << "," << lap.lapTime << "ms";
+            refresh();
+        }
+        else
+        {
+            qCWarning(WHEELSTAR) << "The lap could not be saved now; it is kept and tried again later";
+        }
+    }
+
     bool StatisticsController::loading() const
     {
         return m_watcher.isRunning();
@@ -357,10 +419,11 @@ namespace Wheelstar::Ui
                 }
 
                 loaded.sessions = std::move(*sessions);
-                // The three come from one database; when the first could be read, the others can too, and a
+                // They all come from one database; when the first could be read, the others can too, and a
                 // failure among them leaves that list empty.
                 loaded.jobs = store.jobs(2000, language).value_or(QList<Statistics::JobRecord>{});
                 loaded.events = store.events().value_or(QList<Statistics::GameEventRecord>{});
+                loaded.laps = store.laps().value_or(QList<Statistics::LapRecord>{});
                 return loaded;
             }));
         Q_EMIT changed();
@@ -412,6 +475,13 @@ namespace Wheelstar::Ui
         for (const Statistics::JobRecord& job : loaded.jobs)
         {
             m_jobs.append(jobToVariant(job, names));
+        }
+
+        m_laps.clear();
+
+        for (const Statistics::LapRecord& lap : loaded.laps)
+        {
+            m_laps.append(lapToVariant(lap));
         }
 
         m_error = loaded.error;

@@ -44,6 +44,8 @@ New in the port:
 
 - driving statistics for Euro Truck Simulator 2 and American Truck Simulator, fed by the games' telemetry (see
   *Driving statistics* below)
+- driving statistics and lap times for Assetto Corsa and Assetto Corsa Competizione, from their shared memory (see
+  *Assetto Corsa and ACC* below)
 - the jobs and the career from the games' save games, with the names of cities, companies and cargoes in the
   application's language, read from the game's own archives (see *Sources* below)
 - an export of the whole save game as a readable text dump or as JSON, from the career page
@@ -224,6 +226,20 @@ and is written the next time. PostgreSQL needs Qt's driver (Fedora: `qt6-qtbase-
 
 The SCS SDK headers in `third_party/scs-sdk/` are SCS Software's, under their own licence (`LICENSE.txt` there).
 
+### Assetto Corsa and ACC
+
+The racing games need no plugin: they write their telemetry into shared memory, which
+[istar-acdata](https://github.com/Istarlabs/istar-acdata) reads. Under Proton that memory stays inside Wine, so a
+bridge in the game's prefix has to make it files under `/dev/shm`:
+[simshmbridge](https://github.com/Spacefreak18/simshmbridge), whose `acshm` runs before the game and whose
+`acbridge.exe` starts with it, under the same Proton. istar-acdata's `Scripts/capture.py setup` finds the game and
+prints the launch option for it.
+
+Wheelstar then records the drives as for the trucks, and every completed lap on top: time, sectors (ACC), whether it
+was valid (ACC), fuel, top speed, mean tyre temperatures and pressures, hottest brakes - one row per lap in the same
+database, no samples. The *Laps* page lists them per car and track with the best valid lap. The out lap from the pits
+is not a lap; the game does not count it either.
+
 ## Overlay on Wayland
 
 The overlay asks to stay on top, but on Wayland that is the compositor's decision. In KDE Plasma a window rule
@@ -250,6 +266,7 @@ Wheelstar does with the result.
 | What | Where from | Used as |
 |---|---|---|
 | Save games and game archives | [istar-truckdata](https://github.com/Istarlabs/istar-truckdata) (LGPL-3.0-or-later) | **Library**, a git submodule in `external/` |
+| The shared memory of Assetto Corsa and ACC | [istar-acdata](https://github.com/Istarlabs/istar-acdata) (LGPL-3.0-or-later) | **Library**, a git submodule in `external/` |
 | The application set-up shared with the other Istarlabs KDE applications | [istar-common](https://github.com/Istarlabs/istar-common) (MIT) | **Library**, a git submodule in `external/` |
 | The telemetry plugin's interface | The SCS Telemetry SDK, `third_party/scs-sdk/` | **Included**, under SCS Software's licence (`LICENSE.txt` there) |
 | The wheel's settings and the hardware tests | [Oversteer](https://github.com/berarma/oversteer) by Bernat Arlandis (GPL-3.0) | **Ported**, see the top of this file |

@@ -7,3 +7,6 @@
 [submodule ".devscripts"]
 	path = .devscripts
 	url = https://github.com/Istarlabs/devscripts.git
+[submodule "external/istar-acdata"]
+	path = external/istar-acdata
+	url = https://github.com/Istarlabs/istar-acdata.git

@@ -49,6 +49,7 @@ add_subdirectory(external/istar-common)
 
 # Reads the save games and the game archives: https://github.com/Istarlabs/istar-truckdata
 add_subdirectory(external/istar-truckdata)
+add_subdirectory(external/istar-acdata)
 add_subdirectory(src)
 add_subdirectory(data)
 
