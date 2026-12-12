@@ -110,6 +110,10 @@ qt_add_qml_module(istar-wheelstar
         qml/TestChart.qml
 )
 
+# Bytecode only: the C++ that qmlcachegen generates otherwise uses Qt's private API, which ties the package
+# to one Qt minor version and blocks the system's next Qt update.
+set_target_properties(istar-wheelstar PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
+
 # qmltyperegistrar includes a registered class's header by its bare file name, so its folder has to be an include
 # directory too; the sources themselves include it as "ui/controller.h".
 target_include_directories(istar-wheelstar PRIVATE ui)
