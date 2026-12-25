@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.formcard as FormCard
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 FormCard.FormCardPage {
@@ -61,6 +62,7 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: i18n("Save profile")
             icon.name: "document-save"
+            trailingLogo.visible: false
             enabled: Wheelstar.profileDirty
             onClicked: Wheelstar.saveProfile()
         }
@@ -99,6 +101,7 @@ FormCard.FormCardPage {
             text: i18n("Apply")
             description: i18n("Apply changes (the wheel may move when changing the emulation mode).")
             icon.name: "dialog-ok-apply"
+            trailingLogo.visible: false
             visible: Wheelstar.modes.length > 1
             enabled: modeBox.currentValue !== undefined && modeBox.currentValue !== Wheelstar.settings.mode
             onClicked: Wheelstar.applyMode(modeBox.currentValue)
@@ -178,14 +181,15 @@ FormCard.FormCardPage {
         }
     }
 
-    Kirigami.PromptDialog {
+    ConfirmDialog {
         id: overwriteDialog
 
         property string name
 
-        title: i18n("This profile already exists. Are you sure?")
-        subtitle: name
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
+        title: i18n("Overwrite the profile \"%1\"?", name)
+        subtitle: i18n("The settings in it so far are lost.")
+        verb: i18n("Overwrite")
+        verbIcon: "document-save"
         onAccepted: Wheelstar.createProfile(name)
     }
 }

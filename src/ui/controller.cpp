@@ -753,17 +753,43 @@ namespace Wheelstar::Ui
 
     void Controller::deleteProfile(const QString& name)
     {
-        if (!QFile::remove(profilePath(name)))
+        if (const auto removed = m_deletedProfiles.remove(profilePath(name)); !removed)
         {
-            Q_EMIT message(i18n("Error deleting profile"), profilePath(name), true);
+            Q_EMIT message(i18n("Error deleting profile"), removed.error(), true);
             return;
         }
 
-        for (DeviceState& deviceState : m_states)
+        QStringList users;
+
+        for (const auto& [device, deviceState] : m_states.asKeyValueRange())
         {
             if (deviceState.profile == name)
             {
                 deviceState.profile.clear();
+                users.append(device);
+            }
+        }
+
+        m_deletedProfileUsers.insert(name, users);
+        reloadProfiles();
+        Q_EMIT settingsChanged();
+        Q_EMIT profileDeleted(name);
+    }
+
+    void Controller::restoreProfile(const QString& name)
+    {
+        if (const auto restored = m_deletedProfiles.restore(profilePath(name)); !restored)
+        {
+            Q_EMIT message(i18n("Error restoring profile"), restored.error(), true);
+            return;
+        }
+
+        for (const QString& device : m_deletedProfileUsers.take(name))
+        {
+            // Another profile may have been chosen for the wheel since.
+            if (const auto user = m_states.find(device); user != m_states.end() && user->profile.isEmpty())
+            {
+                user->profile = name;
             }
         }
 

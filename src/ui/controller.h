@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "settings/deletedfiles.h"
 #include "settings/wheelsettings.h"
 #include "ui/careercontroller.h"
 #include "ui/statisticscontroller.h"
@@ -199,7 +200,9 @@ namespace Wheelstar::Ui
         Q_INVOKABLE [[nodiscard]] bool profileExists(const QString& name) const;
         Q_INVOKABLE void createProfile(const QString& name);
         Q_INVOKABLE void renameProfile(const QString& from, const QString& to);
+        /// At once, without a question: restoreProfile() brings it back until the program ends.
         Q_INVOKABLE void deleteProfile(const QString& name);
+        Q_INVOKABLE void restoreProfile(const QString& name);
         Q_INVOKABLE void importProfile(const QUrl& file);
         Q_INVOKABLE void exportProfile(const QString& name, const QUrl& file);
 
@@ -214,6 +217,7 @@ namespace Wheelstar::Ui
         void devicesChanged();
         void deviceChanged();
         void profilesChanged();
+        void profileDeleted(const QString& name);
         void settingsChanged();
         void buttonNamesChanged();
         void inputChanged();
@@ -272,6 +276,9 @@ namespace Wheelstar::Ui
         /// The state to carry over to the device that comes back after a mode switch.
         std::optional<DeviceState> m_pendingState;
         QStringList m_profiles;
+        Settings::DeletedFiles m_deletedProfiles;
+        /// By deleted profile, the wheels that were using it.
+        QHash<QString, QStringList> m_deletedProfileUsers;
         /// The names of the current wheel's buttons; read when the wheel is attached.
         Settings::ButtonLabels m_buttonNames;
         /// The ready wheels by id, with their names, as of the last device change - to notify about what changed.

@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import net.kurokyuu.istar
 
 /// One lap in detail: its time and sectors, whether it counted, and the tyres and brakes wheel by wheel.
 Kirigami.Dialog {
@@ -34,18 +35,18 @@ Kirigami.Dialog {
         QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: i18nc("@label the car's left side", "left")
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
             font: Kirigami.Theme.smallFont
         }
         QQC2.Label {
             Layout.alignment: Qt.AlignRight
             text: i18nc("@label the car's right side", "right")
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
             font: Kirigami.Theme.smallFont
         }
         QQC2.Label {
             text: i18nc("@label the front axle of the car", "Front")
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
         }
         QQC2.Label {
             Layout.minimumWidth: Kirigami.Units.gridUnit * 4
@@ -61,7 +62,7 @@ Kirigami.Dialog {
         }
         QQC2.Label {
             text: i18nc("@label the rear axle of the car", "Rear")
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
         }
         QQC2.Label {
             Layout.minimumWidth: Kirigami.Units.gridUnit * 4
@@ -101,7 +102,8 @@ Kirigami.Dialog {
             visible: dialog.lap.valid !== null && dialog.lap.valid !== undefined
             text: dialog.lap.valid ? i18n("Yes, a valid lap")
                                    : i18n("No: the game did not count it (track limits or a penalty), so it is no best lap")
-            color: dialog.lap.valid ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+            color: dialog.lap.valid ? Contrast.readable(Kirigami.Theme.positiveTextColor, Kirigami.Theme.backgroundColor)
+                                    : Contrast.readable(Kirigami.Theme.negativeTextColor, Kirigami.Theme.backgroundColor)
             wrapMode: Text.Wrap
             Layout.maximumWidth: Kirigami.Units.gridUnit * 18
         }

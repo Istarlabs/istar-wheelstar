@@ -238,7 +238,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: page.loaded
             wrapMode: Text.WordWrap
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
             text: i18n("The game counts every offence it notices, also with fines turned off; only some of them were fined.")
         }
 

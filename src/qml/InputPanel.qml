@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 /// The live state of the wheel: steering, pedals, hat and buttons.
@@ -124,7 +125,8 @@ GridLayout {
 
                 // i18n: %1 is how far the wheel is turned from the centre, in turns with one decimal, like 1.2
                 text: i18n("%1 turns", wheel.turns.toLocaleString(Qt.locale(), "f", 1))
-                color: wheel.fullTurn ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor
+                color: wheel.fullTurn ? Contrast.readable(Kirigami.Theme.neutralTextColor, Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
+                opacity: wheel.fullTurn ? 1 : 0.7
                 font.features: { "tnum": 1 }
             }
         }

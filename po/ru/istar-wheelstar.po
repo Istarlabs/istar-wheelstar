@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-wheelstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 22:35+0100\n"
+"POT-Creation-Date: 2026-12-05 22:56+0100\n"
 "PO-Revision-Date: 2026-11-07 23:52+0100\n"
 "Last-Translator: Bernat Arlandis Mañó <berarma@hotmail.com>\n"
 "Language-Team: none\n"
@@ -168,12 +168,12 @@ msgstr "запустить графический интерфейс"
 msgid "enable debug output"
 msgstr "включить вывод отладки"
 
-#: src/main.cpp:169 src/qml/Main.qml:168
+#: src/main.cpp:169 src/qml/Main.qml:169
 #, kde-format
 msgid "No device available."
 msgstr "Нет доступных устройств."
 
-#: src/main.cpp:175 src/qml/Main.qml:176 src/qml/Main.qml:283
+#: src/main.cpp:175 src/qml/Main.qml:177 src/qml/Main.qml:284
 #, kde-format
 msgid "You don't have the required permissions to change your wheel settings."
 msgstr "У вас нет необходимых разрешений для изменения настроек руля."
@@ -185,7 +185,7 @@ msgid ""
 "wheel is back."
 msgstr ""
 
-#: src/main.cpp:222 src/ui/controller.cpp:1267
+#: src/main.cpp:222 src/ui/controller.cpp:1293
 #, kde-format
 msgid ""
 "The supplied command failed:\n"
@@ -194,12 +194,12 @@ msgstr ""
 "Не удалось применить команду:\n"
 "%1"
 
-#: src/main.cpp:313 src/qml/Main.qml:73 src/qml/ProfilesPage.qml:14
+#: src/main.cpp:313 src/qml/Main.qml:74 src/qml/ProfilesPage.qml:15
 #, kde-format
 msgid "Profiles"
 msgstr "Профили"
 
-#: src/main.cpp:328 src/main.cpp:450 src/qml/Main.qml:15
+#: src/main.cpp:328 src/main.cpp:450 src/qml/Main.qml:16
 #: src/qml/OverlayWindow.qml:17
 #, kde-format
 msgid "Wheelstar"
@@ -285,7 +285,7 @@ msgstr "Найдены устройства:"
 msgid "This profile doesn't exist."
 msgstr "Данного профиля не существует."
 
-#: src/qml/CareerPage.qml:26 src/qml/Main.qml:110
+#: src/qml/CareerPage.qml:26 src/qml/Main.qml:111
 #, kde-format
 msgid "Career"
 msgstr ""
@@ -369,13 +369,13 @@ msgstr ""
 msgid "Experience:"
 msgstr ""
 
-#: src/qml/CareerPage.qml:133 src/qml/CompanyPage.qml:259
+#: src/qml/CareerPage.qml:133 src/qml/CompanyPage.qml:260
 #: src/qml/JobDialog.qml:94
 #, kde-format
 msgid "%1 XP"
 msgstr ""
 
-#: src/qml/CareerPage.qml:137 src/qml/CompanyPage.qml:311
+#: src/qml/CareerPage.qml:137 src/qml/CompanyPage.qml:312
 #, kde-format
 msgid "Money:"
 msgstr ""
@@ -427,7 +427,7 @@ msgstr ""
 msgid "Cities visited:"
 msgstr ""
 
-#: src/qml/CareerPage.qml:180 src/qml/CompanyPage.qml:340
+#: src/qml/CareerPage.qml:180 src/qml/CompanyPage.qml:341
 #, kde-format
 msgid "Garages:"
 msgstr ""
@@ -529,7 +529,7 @@ msgstr ""
 msgid "Paid"
 msgstr ""
 
-#: src/qml/ChartWindow.qml:20 src/qml/Main.qml:66 src/qml/TestsPage.qml:23
+#: src/qml/ChartWindow.qml:20 src/qml/Main.qml:67 src/qml/TestsPage.qml:23
 #, kde-format
 msgid "Tests"
 msgstr "Тесты"
@@ -636,7 +636,7 @@ msgstr "об/с"
 msgid "%1 %"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:34 src/qml/Main.qml:118
+#: src/qml/CompanyPage.qml:34 src/qml/Main.qml:119
 #, kde-format
 msgid "Company"
 msgstr ""
@@ -713,13 +713,13 @@ msgstr ""
 msgid "No save game read yet"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:230
+#: src/qml/CompanyPage.qml:231
 #, kde-format
 msgid "%1 · Headquarters"
 msgstr ""
 
 #. i18n: %1 trucks in the garage, %2 the slots it has, %3 its trailers
-#: src/qml/CompanyPage.qml:232
+#: src/qml/CompanyPage.qml:233
 #, kde-format
 msgid "%2 slots, %1 truck"
 msgid_plural "%2 slots, %1 trucks"
@@ -727,7 +727,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/CompanyPage.qml:233
+#: src/qml/CompanyPage.qml:234
 #, kde-format
 msgid "%1 trailer"
 msgid_plural "%1 trailers"
@@ -736,85 +736,85 @@ msgstr[1] ""
 msgstr[2] ""
 
 #. i18n: how busy a garage is, in percent
-#: src/qml/CompanyPage.qml:235
+#: src/qml/CompanyPage.qml:236
 #, kde-format
 msgid "%1 busy"
 msgstr ""
 
 #. i18n: %1 the driver, %2 the city of the garage
-#: src/qml/CompanyPage.qml:247 src/qml/CompanyPage.qml:270
-#: src/qml/CompanyPage.qml:273
+#: src/qml/CompanyPage.qml:248 src/qml/CompanyPage.qml:271
+#: src/qml/CompanyPage.qml:274
 #, kde-format
 msgid "%1 · %2"
 msgstr ""
 
 #. i18n: the job a driver is on: %1 the cargo, %2 and %3 the cities
-#: src/qml/CompanyPage.qml:250
+#: src/qml/CompanyPage.qml:251
 #, kde-format
 msgid "%1, %2 → %3"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:251
+#: src/qml/CompanyPage.qml:252
 #, kde-format
 msgid "No job"
 msgstr ""
 
 #. i18n: %1 the driver's hometown, %2 where the driver is now, %3 the truck
-#: src/qml/CompanyPage.qml:253
+#: src/qml/CompanyPage.qml:254
 #, kde-format
 msgid "From %1 · now in %2 · %3"
 msgstr ""
 
 #. i18n: a driver's skills, 0 to 6 each: ADR classes, long distance, high-value cargo, fragile
 #. cargo, just-in-time delivery, ecodriving
-#: src/qml/CompanyPage.qml:256
+#: src/qml/CompanyPage.qml:257
 #, kde-format
 msgid ""
 "ADR %1, long distance %2, high value %3, fragile %4, just in time %5, "
 "ecodriving %6"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:272
+#: src/qml/CompanyPage.qml:273
 #, kde-format
 msgid "In no garage"
 msgstr ""
 
 #. i18n: %1 a distance in kilometres
-#: src/qml/CompanyPage.qml:276 src/qml/JobDialog.qml:77
-#: src/qml/JobsPage.qml:157 src/qml/StatisticsPage.qml:55
+#: src/qml/CompanyPage.qml:277 src/qml/JobDialog.qml:77
+#: src/qml/JobsPage.qml:158 src/qml/StatisticsPage.qml:55
 #, kde-format
 msgid "%1 km"
 msgstr ""
 
 #. i18n: how worn a vehicle is, its worst part, in percent
-#: src/qml/CompanyPage.qml:278
+#: src/qml/CompanyPage.qml:279
 #, kde-format
 msgid "%1 worn"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:288
+#: src/qml/CompanyPage.qml:289
 #, kde-format
 msgid "Repair"
 msgstr ""
 
 #. i18n: %1 the in-game day
-#: src/qml/CompanyPage.qml:290
+#: src/qml/CompanyPage.qml:291
 #, kde-format
 msgid "Day %1"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:307
+#: src/qml/CompanyPage.qml:308
 #, kde-format
 msgid "Bank"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:316
+#: src/qml/CompanyPage.qml:317
 #, kde-format
 msgid "Loans:"
 msgstr ""
 
 #. i18n: %1 the loans that run, %2 how much the bank would lend
-#: src/qml/CompanyPage.qml:318
+#: src/qml/CompanyPage.qml:319
 #, kde-format
 msgid "%1 loan, up to %2"
 msgid_plural "%1 loans, up to %2"
@@ -822,60 +822,60 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/CompanyPage.qml:323
+#: src/qml/CompanyPage.qml:324
 #, kde-format
 msgid "Insurance:"
 msgstr ""
 
 #. i18n: what the player pays of an accident: %1 a fixed sum, %2 a share of the rest
-#: src/qml/CompanyPage.qml:325
+#: src/qml/CompanyPage.qml:326
 #, kde-format
 msgid "%1 and %2 of each accident"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:330
+#: src/qml/CompanyPage.qml:331
 #, kde-format
 msgid "Overdraft:"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:331
+#: src/qml/CompanyPage.qml:332
 #, fuzzy, kde-format
 #| msgid "None"
 msgid "No"
 msgstr "Нет"
 
-#: src/qml/CompanyPage.qml:331
+#: src/qml/CompanyPage.qml:332
 #, kde-format
 msgid "Yes"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:336
+#: src/qml/CompanyPage.qml:337
 #, kde-format
 msgid "The last days"
 msgstr ""
 
 #. i18n: %1 what came in, %2 what went out (wages, upkeep, fuel)
-#: src/qml/CompanyPage.qml:342 src/qml/CompanyPage.qml:347
+#: src/qml/CompanyPage.qml:343 src/qml/CompanyPage.qml:348
 #, kde-format
 msgid "%1 in, %2 out"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:346
+#: src/qml/CompanyPage.qml:347
 #, kde-format
 msgid "Your own driving:"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:351
+#: src/qml/CompanyPage.qml:352
 #, kde-format
 msgid "Repairs:"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:354
+#: src/qml/CompanyPage.qml:355
 #, kde-format
 msgid "%1 since day %2"
 msgstr ""
 
-#: src/qml/CompanyPage.qml:366
+#: src/qml/CompanyPage.qml:367
 #, kde-format
 msgid ""
 "The game keeps only the last few in-game days of these figures. Wheelstar "
@@ -883,7 +883,7 @@ msgid ""
 "below add up over time."
 msgstr ""
 
-#: src/qml/CompanyPage.qml:367
+#: src/qml/CompanyPage.qml:368
 #, kde-format
 msgid ""
 "The game keeps only the last few in-game days of these figures; the repairs "
@@ -891,7 +891,7 @@ msgid ""
 msgstr ""
 
 #: src/qml/ForceFeedbackPage.qml:10 src/qml/ForceFeedbackPage.qml:13
-#: src/qml/Main.qml:52
+#: src/qml/Main.qml:53
 #, kde-format
 msgid "Force Feedback"
 msgstr "Force Feedback"
@@ -956,78 +956,78 @@ msgid "Continuous autocenter force strength."
 msgstr "Продолжительная сила автоцентрирования."
 
 #. i18n: %1 is how far the wheel is turned from the centre, in turns with one decimal, like 1.2
-#: src/qml/InputPanel.qml:126
+#: src/qml/InputPanel.qml:127
 #, kde-format
 msgid "%1 turns"
 msgstr ""
 
-#: src/qml/InputPanel.qml:137
+#: src/qml/InputPanel.qml:139
 #, kde-format
 msgid "Clutch"
 msgstr "Сцепление"
 
-#: src/qml/InputPanel.qml:143
+#: src/qml/InputPanel.qml:145
 #, kde-format
 msgid "Brakes"
 msgstr "Тормоза"
 
-#: src/qml/InputPanel.qml:149
+#: src/qml/InputPanel.qml:151
 #, kde-format
 msgid "Accel."
 msgstr "Аксел."
 
-#: src/qml/InputPanel.qml:173 src/qml/LapDialog.qml:125
+#: src/qml/InputPanel.qml:175 src/qml/LapDialog.qml:127
 #: src/qml/SessionDialog.qml:142 src/qml/SessionDialog.qml:147
-#: src/qml/StatisticsPage.qml:154
+#: src/qml/StatisticsPage.qml:161
 #, kde-format
 msgid "%1 km/h"
 msgstr ""
 
 #. i18n: %1 is the gear the truck is in: a number, R for reverse or N for neutral
-#: src/qml/InputPanel.qml:181
+#: src/qml/InputPanel.qml:183
 #, kde-format
 msgid "Gear %1"
 msgstr ""
 
-#: src/qml/InputPanel.qml:192
+#: src/qml/InputPanel.qml:194
 #, kde-format
 msgid "Hat"
 msgstr "Крестовина"
 
-#: src/qml/InputPanel.qml:222
+#: src/qml/InputPanel.qml:224
 #, kde-format
 msgid "Buttons"
 msgstr "Кнопки"
 
-#: src/qml/InputPanel.qml:235 src/qml/InputPanel.qml:339
+#: src/qml/InputPanel.qml:237 src/qml/InputPanel.qml:341
 #, fuzzy, kde-format
 #| msgid "Buttons"
 msgid "Button %1"
 msgstr "Кнопки"
 
-#: src/qml/InputPanel.qml:257
+#: src/qml/InputPanel.qml:259
 #, kde-format
 msgid "Name on the wheel, like X or Left paddle"
 msgstr ""
 
-#: src/qml/InputPanel.qml:286
+#: src/qml/InputPanel.qml:288
 #, kde-format
 msgid "What it does in this profile, like Horn"
 msgstr ""
 
-#: src/qml/InputPanel.qml:358
+#: src/qml/InputPanel.qml:360
 #, fuzzy, kde-format
 #| msgid "Define buttons"
 msgid "Show unused buttons"
 msgstr "Задать кнопки"
 
-#: src/qml/InputPanel.qml:364
+#: src/qml/InputPanel.qml:366
 #, kde-format
 msgid "A button without a name shows up as soon as you press it."
 msgstr ""
 
 #. i18n: %1 the city the job starts in, %2 the one it goes to
-#: src/qml/JobDialog.qml:23 src/qml/JobsPage.qml:384 src/qml/JobsPage.qml:436
+#: src/qml/JobDialog.qml:23 src/qml/JobsPage.qml:389 src/qml/JobsPage.qml:450
 #, kde-format
 msgid "%1 → %2"
 msgstr ""
@@ -1188,62 +1188,62 @@ msgstr ""
 msgid "the telemetry"
 msgstr ""
 
-#: src/qml/JobsPage.qml:25
+#: src/qml/JobsPage.qml:26
 #, kde-format
 msgctxt "@item sort jobs by"
 msgid "Date"
 msgstr ""
 
-#: src/qml/JobsPage.qml:26
-#, kde-format
-msgctxt "@item sort jobs by"
-msgid "Distance"
-msgstr ""
-
 #: src/qml/JobsPage.qml:27
 #, kde-format
 msgctxt "@item sort jobs by"
-msgid "Revenue"
+msgid "Distance"
 msgstr ""
 
 #: src/qml/JobsPage.qml:28
 #, kde-format
 msgctxt "@item sort jobs by"
-msgid "Experience"
+msgid "Revenue"
 msgstr ""
 
-#: src/qml/JobsPage.qml:31
+#: src/qml/JobsPage.qml:29
 #, kde-format
-msgctxt "@item sort routes by"
-msgid "Times driven"
+msgctxt "@item sort jobs by"
+msgid "Experience"
 msgstr ""
 
 #: src/qml/JobsPage.qml:32
 #, kde-format
 msgctxt "@item sort routes by"
-msgid "Last driven"
+msgid "Times driven"
 msgstr ""
 
 #: src/qml/JobsPage.qml:33
 #, kde-format
 msgctxt "@item sort routes by"
-msgid "Distance"
+msgid "Last driven"
 msgstr ""
 
 #: src/qml/JobsPage.qml:34
+#, kde-format
+msgctxt "@item sort routes by"
+msgid "Distance"
+msgstr ""
+
+#: src/qml/JobsPage.qml:35
 #, kde-format
 msgctxt "@item sort routes by"
 msgid "Revenue"
 msgstr ""
 
 #. i18n: %1 the in-game day, %2 the in-game time
-#: src/qml/JobsPage.qml:167
+#: src/qml/JobsPage.qml:168
 #, kde-format
 msgid "Day %1, %2"
 msgstr ""
 
 #. i18n: a bus job; %1 the passengers over all its stops
-#: src/qml/JobsPage.qml:174
+#: src/qml/JobsPage.qml:175
 #, kde-format
 msgid "Bus · %1 passenger"
 msgid_plural "Bus · %1 passengers"
@@ -1252,7 +1252,7 @@ msgstr[1] ""
 msgstr[2] ""
 
 #. i18n: the stops of a bus job
-#: src/qml/JobsPage.qml:176
+#: src/qml/JobsPage.qml:177
 #, kde-format
 msgid "%1 stop"
 msgid_plural "%1 stops"
@@ -1260,102 +1260,102 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/JobsPage.qml:180 src/qml/JobsPage.qml:255 src/qml/Main.qml:102
+#: src/qml/JobsPage.qml:181 src/qml/JobsPage.qml:257 src/qml/Main.qml:103
 #, kde-format
 msgid "Jobs"
 msgstr ""
 
-#: src/qml/JobsPage.qml:184 src/qml/LapsPage.qml:67
-#: src/qml/StatisticsPage.qml:62 src/qml/WheelPage.qml:20
+#: src/qml/JobsPage.qml:185 src/qml/LapsPage.qml:68
+#: src/qml/StatisticsPage.qml:62 src/qml/WheelPage.qml:21
 #, kde-format
 msgid "Refresh"
 msgstr ""
 
-#: src/qml/JobsPage.qml:216
+#: src/qml/JobsPage.qml:218
 #, kde-format
 msgid "City, company, cargo or vehicle…"
-msgstr ""
-
-#: src/qml/JobsPage.qml:225
-#, kde-format
-msgctxt "@item filter jobs"
-msgid "All vehicles"
-msgstr ""
-
-#: src/qml/JobsPage.qml:226
-#, kde-format
-msgctxt "@item filter jobs"
-msgid "Trucks"
 msgstr ""
 
 #: src/qml/JobsPage.qml:227
 #, kde-format
 msgctxt "@item filter jobs"
+msgid "All vehicles"
+msgstr ""
+
+#: src/qml/JobsPage.qml:228
+#, kde-format
+msgctxt "@item filter jobs"
+msgid "Trucks"
+msgstr ""
+
+#: src/qml/JobsPage.qml:229
+#, kde-format
+msgctxt "@item filter jobs"
 msgid "Buses"
-msgstr ""
-
-#: src/qml/JobsPage.qml:237
-#, kde-format
-msgctxt "@item filter jobs"
-msgid "All time"
-msgstr ""
-
-#: src/qml/JobsPage.qml:238
-#, kde-format
-msgctxt "@item filter jobs"
-msgid "Today"
 msgstr ""
 
 #: src/qml/JobsPage.qml:239
 #, kde-format
 msgctxt "@item filter jobs"
-msgid "Last 7 days"
+msgid "All time"
 msgstr ""
 
 #: src/qml/JobsPage.qml:240
 #, kde-format
 msgctxt "@item filter jobs"
-msgid "Last 30 days"
+msgid "Today"
 msgstr ""
 
 #: src/qml/JobsPage.qml:241
 #, kde-format
 msgctxt "@item filter jobs"
+msgid "Last 7 days"
+msgstr ""
+
+#: src/qml/JobsPage.qml:242
+#, kde-format
+msgctxt "@item filter jobs"
+msgid "Last 30 days"
+msgstr ""
+
+#: src/qml/JobsPage.qml:243
+#, kde-format
+msgctxt "@item filter jobs"
 msgid "This year"
 msgstr ""
 
-#: src/qml/JobsPage.qml:261
+#: src/qml/JobsPage.qml:263
 #, kde-format
 msgid "Routes"
 msgstr ""
 
-#: src/qml/JobsPage.qml:272
+#: src/qml/JobsPage.qml:274
 #, kde-format
 msgid "Sort by:"
 msgstr ""
 
-#: src/qml/JobsPage.qml:295
+#: src/qml/JobsPage.qml:297
 #, kde-format
 msgid "Ascending"
 msgstr ""
 
-#: src/qml/JobsPage.qml:295
+#: src/qml/JobsPage.qml:297
 #, kde-format
 msgid "Descending"
 msgstr ""
 
 #. i18n: %1 the city the route starts in, %2 the one it goes to
-#: src/qml/JobsPage.qml:310
+#: src/qml/JobsPage.qml:312
 #, kde-format
 msgid "Only the route %1 → %2"
 msgstr ""
 
-#: src/qml/JobsPage.qml:313
+#: src/qml/JobsPage.qml:315
 #, kde-format
 msgid "All routes"
 msgstr ""
 
-#: src/qml/JobsPage.qml:324
+#: src/qml/JobsPage.qml:326
 #, kde-format
 msgid ""
 "One job from the save game has no real date and only shows with “All time”."
@@ -1366,7 +1366,7 @@ msgstr[1] ""
 msgstr[2] ""
 
 #. i18n: %1 the number of delivered jobs, %2 the kilometres, %3 the money earned with its currency
-#: src/qml/JobsPage.qml:333
+#: src/qml/JobsPage.qml:335
 #, kde-format
 msgid "%1 delivery · %2 · %3"
 msgid_plural "%1 deliveries · %2 · %3"
@@ -1374,17 +1374,17 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/JobsPage.qml:356
+#: src/qml/JobsPage.qml:358
 #, kde-format
 msgid "No job matches the filter"
 msgstr ""
 
-#: src/qml/JobsPage.qml:356
+#: src/qml/JobsPage.qml:358
 #, kde-format
 msgid "No jobs recorded yet"
 msgstr ""
 
-#: src/qml/JobsPage.qml:358
+#: src/qml/JobsPage.qml:360
 #, kde-format
 msgid ""
 "Jobs show up here when you deliver them with the telemetry plugin installed, "
@@ -1392,13 +1392,13 @@ msgid ""
 msgstr ""
 
 #. i18n: how often a route was driven; with "Bus" in front for a bus route
-#: src/qml/JobsPage.qml:444
+#: src/qml/JobsPage.qml:460
 #, fuzzy, kde-format
 #| msgid "Buttons"
 msgid "Bus"
 msgstr "Кнопки"
 
-#: src/qml/JobsPage.qml:445
+#: src/qml/JobsPage.qml:461
 #, kde-format
 msgid "driven once"
 msgid_plural "driven %1 times"
@@ -1406,134 +1406,134 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/LapDialog.qml:36
+#: src/qml/LapDialog.qml:37
 #, kde-format
 msgctxt "@label the car's left side"
 msgid "left"
 msgstr ""
 
-#: src/qml/LapDialog.qml:42
+#: src/qml/LapDialog.qml:43
 #, kde-format
 msgctxt "@label the car's right side"
 msgid "right"
 msgstr ""
 
-#: src/qml/LapDialog.qml:47
+#: src/qml/LapDialog.qml:48
 #, kde-format
 msgctxt "@label the front axle of the car"
 msgid "Front"
 msgstr ""
 
-#: src/qml/LapDialog.qml:63
+#: src/qml/LapDialog.qml:64
 #, kde-format
 msgctxt "@label the rear axle of the car"
 msgid "Rear"
 msgstr ""
 
 #. i18n: %1 the lap's number, %2 the car, %3 the track
-#: src/qml/LapDialog.qml:86
+#: src/qml/LapDialog.qml:87
 #, kde-format
 msgid "Lap %1 · %2 · %3"
 msgstr ""
 
-#: src/qml/LapDialog.qml:93
+#: src/qml/LapDialog.qml:94
 #, kde-format
 msgid "Lap time:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:100
+#: src/qml/LapDialog.qml:101
 #, kde-format
 msgid "Counted:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:102
+#: src/qml/LapDialog.qml:103
 #, kde-format
 msgid "Yes, a valid lap"
 msgstr ""
 
-#: src/qml/LapDialog.qml:103
+#: src/qml/LapDialog.qml:104
 #, kde-format
 msgid ""
 "No: the game did not count it (track limits or a penalty), so it is no best "
 "lap"
 msgstr ""
 
-#: src/qml/LapDialog.qml:110
+#: src/qml/LapDialog.qml:112
 #, kde-format
 msgid "Sectors:"
 msgstr ""
 
 #. i18n: the sectors' own times, "S1 38.402 · S2 41.117 · S3 23.691"
-#: src/qml/LapDialog.qml:113
+#: src/qml/LapDialog.qml:115
 #, kde-format
 msgctxt "@item a sector's time"
 msgid "S%1 %2"
 msgstr ""
 
-#: src/qml/LapDialog.qml:119
+#: src/qml/LapDialog.qml:121
 #, kde-format
 msgid "Session:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:124 src/qml/SessionDialog.qml:146
+#: src/qml/LapDialog.qml:126 src/qml/SessionDialog.qml:146
 #, kde-format
 msgid "Top speed:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:129 src/qml/SessionDialog.qml:209
+#: src/qml/LapDialog.qml:131 src/qml/SessionDialog.qml:209
 #, kde-format
 msgid "Fuel:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:131 src/qml/LapsPage.qml:224
+#: src/qml/LapDialog.qml:133 src/qml/LapsPage.qml:231
 #: src/qml/SessionDialog.qml:212
 #, kde-format
 msgid "%1 l"
 msgstr ""
 
-#: src/qml/LapDialog.qml:132
+#: src/qml/LapDialog.qml:134
 #, kde-format
 msgid "not known (refuelled, or no consumption in this session)"
 msgstr ""
 
-#: src/qml/LapDialog.qml:137
+#: src/qml/LapDialog.qml:139
 #, kde-format
 msgid "Tyres and brakes, as on the car seen from above"
 msgstr ""
 
-#: src/qml/LapDialog.qml:141
+#: src/qml/LapDialog.qml:143
 #, kde-format
 msgid "Tyre temperature, mean over the lap:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:147
+#: src/qml/LapDialog.qml:149
 #, kde-format
 msgid "Tyre pressure, mean over the lap:"
 msgstr ""
 
-#: src/qml/LapDialog.qml:154
+#: src/qml/LapDialog.qml:156
 #, kde-format
 msgid "Brake temperature, the hottest:"
 msgstr ""
 
-#: src/qml/LapsPage.qml:25
+#: src/qml/LapsPage.qml:26
 #, kde-format
 msgctxt "@item car on a track"
 msgid "%1 · %2"
 msgstr ""
 
-#: src/qml/LapsPage.qml:63 src/qml/Main.qml:133
+#: src/qml/LapsPage.qml:64 src/qml/Main.qml:134
 #, kde-format
 msgid "Laps"
 msgstr ""
 
-#: src/qml/LapsPage.qml:99
+#: src/qml/LapsPage.qml:100
 #, kde-format
 msgctxt "@title car on a track"
 msgid "%1 · %2"
 msgstr ""
 
-#: src/qml/LapsPage.qml:107
+#: src/qml/LapsPage.qml:108
 #, kde-format
 msgid "%2 · %1 lap · best lap %3 (lap %4)"
 msgid_plural "%2 · %1 laps · best lap %3 (lap %4)"
@@ -1541,7 +1541,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/LapsPage.qml:109
+#: src/qml/LapsPage.qml:110
 #, kde-format
 msgid "%2 · %1 lap · no valid lap yet"
 msgid_plural "%2 · %1 laps · no valid lap yet"
@@ -1549,118 +1549,118 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/qml/LapsPage.qml:135
+#: src/qml/LapsPage.qml:136
 #, kde-format
 msgctxt "@title:column"
 msgid "Lap"
 msgstr ""
 
-#: src/qml/LapsPage.qml:142
+#: src/qml/LapsPage.qml:143
 #, kde-format
 msgctxt "@title:column the sectors' own times, in seconds"
 msgid "Sectors (s)"
 msgstr ""
 
-#: src/qml/LapsPage.qml:149
+#: src/qml/LapsPage.qml:150
 #, kde-format
 msgctxt "@title:column fuel used in the lap"
 msgid "Fuel"
 msgstr ""
 
-#: src/qml/LapsPage.qml:156
+#: src/qml/LapsPage.qml:157
 #, kde-format
 msgctxt "@title:column"
 msgid "Lap time"
 msgstr ""
 
 #. i18n: %1 the lap's number, %2 the session type
-#: src/qml/LapsPage.qml:188
+#: src/qml/LapsPage.qml:192
 #, kde-format
 msgid "Lap %1 · %2"
 msgstr ""
 
-#: src/qml/LapsPage.qml:199
+#: src/qml/LapsPage.qml:205
 #, kde-format
 msgctxt "@info the lap's date, and that it is the fastest valid one"
 msgid "%1 · best lap"
 msgstr ""
 
-#: src/qml/LapsPage.qml:202
+#: src/qml/LapsPage.qml:208
 #, kde-format
 msgctxt "@info the lap's date, and that the game did not count it"
 msgid "%1 · invalid (track limits or penalty)"
 msgstr ""
 
-#: src/qml/LapsPage.qml:251
+#: src/qml/LapsPage.qml:260
 #, kde-format
 msgid "No laps recorded yet"
 msgstr ""
 
-#: src/qml/LapsPage.qml:251 src/qml/StatisticsPage.qml:171
+#: src/qml/LapsPage.qml:260 src/qml/StatisticsPage.qml:178
 #, kde-format
 msgid "The statistics cannot be read"
 msgstr ""
 
-#: src/qml/LapsPage.qml:254
+#: src/qml/LapsPage.qml:263
 #, kde-format
 msgid ""
 "Drive Assetto Corsa or Assetto Corsa Competizione with the shared memory "
 "bridge running: every completed lap shows up here."
 msgstr ""
 
-#: src/qml/Main.qml:45 src/qml/WheelPage.qml:17
+#: src/qml/Main.qml:46 src/qml/WheelPage.qml:18
 #, kde-format
 msgid "Controls"
 msgstr "Управление"
 
-#: src/qml/Main.qml:59 src/qml/ToolsPage.qml:10 src/qml/ToolsPage.qml:13
+#: src/qml/Main.qml:60 src/qml/ToolsPage.qml:10 src/qml/ToolsPage.qml:13
 #, kde-format
 msgid "Tools"
 msgstr "Инструменты"
 
-#: src/qml/Main.qml:86 src/qml/StatisticsPage.qml:58
+#: src/qml/Main.qml:87 src/qml/StatisticsPage.qml:58
 #, kde-format
 msgid "Statistics"
 msgstr ""
 
-#: src/qml/Main.qml:96
+#: src/qml/Main.qml:97
 #, kde-format
 msgctxt "@title the section of the pages about the games"
 msgid "Truck Simulator"
 msgstr ""
 
-#: src/qml/Main.qml:127
+#: src/qml/Main.qml:128
 #, kde-format
 msgctxt "@title the section of the pages about the racing games"
 msgid "Racing"
 msgstr ""
 
-#: src/qml/Main.qml:144 src/qml/SettingsPage.qml:16
+#: src/qml/Main.qml:145 src/qml/SettingsPage.qml:16
 #, kde-format
 msgid "Preferences"
 msgstr "Настройки"
 
-#: src/qml/Main.qml:151
+#: src/qml/Main.qml:152
 #, kde-format
 msgid "About Wheelstar"
 msgstr "Об Wheelstar"
 
-#: src/qml/Main.qml:178
+#: src/qml/Main.qml:179
 #, kde-format
 msgid "Install permission rules"
 msgstr ""
 
-#: src/qml/Main.qml:189
+#: src/qml/Main.qml:190
 #, kde-format
 msgid "The companion application is ready to start."
 msgstr ""
 
-#: src/qml/Main.qml:191
+#: src/qml/Main.qml:192
 #, kde-format
 msgid "Start Application"
 msgstr "Запустить приложение"
 
-#: src/qml/Main.qml:284
+#: src/qml/Main.qml:285
 #, kde-format
 msgid ""
 "You can fix it yourself by copying the files in %1 to the %2 directory and "
@@ -1668,78 +1668,100 @@ msgid ""
 msgstr ""
 "Вы можете изменить их, скопировав файлы %1 в каталог %2 и пeрезагрузиться."
 
-#: src/qml/Main.qml:285
+#: src/qml/Main.qml:286
 #, kde-format
 msgid "Do you want us to make this change for you?"
 msgstr "Вы хотите применить изменения?"
 
-#: src/qml/ProfilesPage.qml:18
+#: src/qml/Main.qml:287
+#, kde-format
+msgid "Install rules"
+msgstr ""
+
+#: src/qml/Main.qml:307
+#, fuzzy, kde-format
+#| msgid "Profile"
+msgid "Profile \"%1\" deleted"
+msgstr "Профиль"
+
+#: src/qml/Main.qml:307
+#, kde-format
+msgid "Undo"
+msgstr ""
+
+#: src/qml/ProfilesPage.qml:19
 #, kde-format
 msgid "New"
 msgstr "Создать новый"
 
-#: src/qml/ProfilesPage.qml:21 src/qml/WheelPage.qml:158
+#: src/qml/ProfilesPage.qml:22 src/qml/WheelPage.qml:161
 #, kde-format
 msgid "New profile"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:24 src/ui/careercontroller.cpp:456
+#: src/qml/ProfilesPage.qml:25 src/ui/careercontroller.cpp:456
 #: src/ui/careercontroller.cpp:460
 #, kde-format
 msgid "Import"
 msgstr "Импортировать"
 
-#: src/qml/ProfilesPage.qml:59 src/qml/ProfilesPage.qml:61
+#: src/qml/ProfilesPage.qml:61 src/qml/ProfilesPage.qml:63
 #, kde-format
 msgid "Rename"
 msgstr "Переименовать"
 
-#: src/qml/ProfilesPage.qml:68
+#: src/qml/ProfilesPage.qml:70
 #, kde-format
 msgid "Export"
 msgstr "Экспортировать"
 
-#: src/qml/ProfilesPage.qml:81
+#: src/qml/ProfilesPage.qml:83
 #, kde-format
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/qml/ProfilesPage.qml:98
+#: src/qml/ProfilesPage.qml:97
 #, kde-format
 msgid "No profiles yet"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:132 src/qml/WheelPage.qml:176
+#: src/qml/ProfilesPage.qml:131 src/qml/WheelPage.qml:179
 #, kde-format
 msgid "Profile name"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:142 src/qml/WheelPage.qml:186
+#: src/qml/ProfilesPage.qml:141 src/qml/WheelPage.qml:189
 #, kde-format
-msgid "This profile already exists. Are you sure?"
-msgstr "Данный профиль уже существует. Вы уверены?"
+msgid "Overwrite the profile \"%1\"?"
+msgstr ""
 
-#: src/qml/ProfilesPage.qml:153
+#: src/qml/ProfilesPage.qml:142 src/qml/WheelPage.qml:190
 #, kde-format
-msgid "This profile will be deleted, are you sure?"
-msgstr "Данный профиль будет удален. Вы уверены?"
+msgid "The settings in it so far are lost."
+msgstr ""
 
-#: src/qml/ProfilesPage.qml:162
+#: src/qml/ProfilesPage.qml:143 src/qml/WheelPage.qml:191
+#, fuzzy, kde-format
+#| msgid "Oversteer"
+msgid "Overwrite"
+msgstr "Oversteer"
+
+#: src/qml/ProfilesPage.qml:151
 #, kde-format
 msgid "Choose profile file to import"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:163
+#: src/qml/ProfilesPage.qml:152
 #, kde-format
 msgid "Profiles (*.toml *.ini)"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:172
+#: src/qml/ProfilesPage.qml:161
 #, kde-format
 msgid "Export profile to"
 msgstr ""
 
-#: src/qml/ProfilesPage.qml:175
+#: src/qml/ProfilesPage.qml:164
 #, kde-format
 msgid "Profiles (*.toml)"
 msgstr ""
@@ -1937,12 +1959,12 @@ msgstr[2] ""
 msgid "All games"
 msgstr ""
 
-#: src/qml/StatisticsPage.qml:171
+#: src/qml/StatisticsPage.qml:178
 #, kde-format
 msgid "No drives recorded yet"
 msgstr ""
 
-#: src/qml/StatisticsPage.qml:174
+#: src/qml/StatisticsPage.qml:181
 #, kde-format
 msgid ""
 "Install the telemetry plugin for Euro Truck Simulator 2 or American Truck "
@@ -2152,79 +2174,79 @@ msgstr "Светодиоды"
 msgid "Overlay"
 msgstr "Всплывающее окно"
 
-#: src/qml/WheelPage.qml:21
+#: src/qml/WheelPage.qml:22
 #, kde-format
 msgid "Re-scan wheel devices and update window."
 msgstr "Пересканировать список устройств и обновить окно."
 
-#: src/qml/WheelPage.qml:27 src/qml/WheelPage.qml:35
+#: src/qml/WheelPage.qml:28 src/qml/WheelPage.qml:36
 #, kde-format
 msgid "Device"
 msgstr "Устройство"
 
-#: src/qml/WheelPage.qml:36
+#: src/qml/WheelPage.qml:37
 #, kde-format
 msgid "Select the wheel controller you want to configure."
 msgstr "Выберите руль, который вы хотите настроить."
 
-#: src/qml/WheelPage.qml:50
+#: src/qml/WheelPage.qml:51
 #, kde-format
 msgid "Profile"
 msgstr "Профиль"
 
-#: src/qml/WheelPage.qml:51
+#: src/qml/WheelPage.qml:52
 #, kde-format
 msgid "Select a profile to load the saved settings."
 msgstr "Выберите профиль, чтобы загрузить сохраненные настройки."
 
-#: src/qml/WheelPage.qml:54 src/qml/WheelPage.qml:128
+#: src/qml/WheelPage.qml:55 src/qml/WheelPage.qml:131
 #, kde-format
 msgid "None"
 msgstr "Нет"
 
-#: src/qml/WheelPage.qml:62
+#: src/qml/WheelPage.qml:63
 #, kde-format
 msgid "Save profile"
 msgstr "Сохранить профиль"
 
-#: src/qml/WheelPage.qml:71
+#: src/qml/WheelPage.qml:73
 #, kde-format
 msgid "New profile…"
 msgstr ""
 
-#: src/qml/WheelPage.qml:79
+#: src/qml/WheelPage.qml:81
 #, kde-format
 msgid "Wheel"
 msgstr ""
 
-#: src/qml/WheelPage.qml:89
+#: src/qml/WheelPage.qml:91
 #, kde-format
 msgid "Compatibility mode"
 msgstr "Режим совместимости"
 
-#: src/qml/WheelPage.qml:90
+#: src/qml/WheelPage.qml:92
 #, kde-format
 msgid "Select an emulation mode from the ones supported."
 msgstr "Выберите режим эмуляции из списка поддерживаемых."
 
-#: src/qml/WheelPage.qml:99
+#: src/qml/WheelPage.qml:101
 #, kde-format
 msgid "Apply"
 msgstr "Применить"
 
-#: src/qml/WheelPage.qml:100
+#: src/qml/WheelPage.qml:102
 #, kde-format
 msgid "Apply changes (the wheel may move when changing the emulation mode)."
 msgstr ""
 "Применить изменения (руль может самопроизвольно двигаться при изменении "
 "режима эмуляции)."
 
-#: src/qml/WheelPage.qml:110
+#: src/qml/WheelPage.qml:113
 #, kde-format
 msgid "Rotation range"
 msgstr "Диапазон поворота руля"
 
-#: src/qml/WheelPage.qml:111
+#: src/qml/WheelPage.qml:114
 #, kde-format
 msgid ""
 "Range in degrees that the wheel will be able to rotate both ways. It will "
@@ -2233,12 +2255,12 @@ msgstr ""
 "Диапазон в градусах, на который руль может поворачиваться в обоих "
 "направлениях. Влияет на чувствительность."
 
-#: src/qml/WheelPage.qml:124
+#: src/qml/WheelPage.qml:127
 #, kde-format
 msgid "Combine pedals"
 msgstr "Совместить педали"
 
-#: src/qml/WheelPage.qml:124
+#: src/qml/WheelPage.qml:127
 #, kde-format
 msgid ""
 "Combine two pedals into one axe. Useful for old games and flight simulators."
@@ -2246,17 +2268,17 @@ msgstr ""
 "Совместить две педали по одной оси. Полезно для старых игр и симуляторов "
 "полета."
 
-#: src/qml/WheelPage.qml:128
+#: src/qml/WheelPage.qml:131
 #, kde-format
 msgid "Accelerator + Brakes"
 msgstr "Акселератор + Тормоза"
 
-#: src/qml/WheelPage.qml:128
+#: src/qml/WheelPage.qml:131
 #, kde-format
 msgid "Accelerator + Clutch"
 msgstr "Акселератор + Сцепление"
 
-#: src/qml/WheelPage.qml:143
+#: src/qml/WheelPage.qml:146
 #, kde-format
 msgid "Inputs"
 msgstr ""
@@ -2321,6 +2343,11 @@ msgstr ""
 #, kde-format
 msgid "\"%1\" cannot be read: %2"
 msgstr ""
+
+#: src/settings/deletedfiles.cpp:40 src/ui/controller.cpp:813
+#, kde-format
+msgid "A profile with that name already exists."
+msgstr "Профиль с таким названием уже существует."
 
 #: src/settings/wheelsettings.cpp:71
 #, kde-format
@@ -2460,93 +2487,94 @@ msgstr ""
 msgid "Error deleting profile"
 msgstr ""
 
-#: src/ui/controller.cpp:781 src/ui/controller.cpp:787
-#: src/ui/controller.cpp:797
+#: src/ui/controller.cpp:783
+#, fuzzy, kde-format
+#| msgid "Error opening profile"
+msgid "Error restoring profile"
+msgstr "Ошибка открытия профиля"
+
+#: src/ui/controller.cpp:807 src/ui/controller.cpp:813
+#: src/ui/controller.cpp:823
 #, kde-format
 msgid "Error importing profile"
 msgstr ""
 
-#: src/ui/controller.cpp:781
+#: src/ui/controller.cpp:807
 #, kde-format
 msgid "Invalid extension."
 msgstr "Неверное расширение."
 
-#: src/ui/controller.cpp:787
-#, kde-format
-msgid "A profile with that name already exists."
-msgstr "Профиль с таким названием уже существует."
-
-#: src/ui/controller.cpp:813
+#: src/ui/controller.cpp:839
 #, kde-format
 msgid "Error exporting profile"
 msgstr ""
 
-#: src/ui/controller.cpp:1099
+#: src/ui/controller.cpp:1125
 #, kde-format
 msgid "System default"
 msgstr "Язык системы по умолчанию"
 
-#: src/ui/controller.cpp:1100
+#: src/ui/controller.cpp:1126
 #, kde-format
 msgid "English"
 msgstr "Английский"
 
-#: src/ui/controller.cpp:1101
+#: src/ui/controller.cpp:1127
 #, kde-format
 msgid "Galician"
 msgstr "Галисийский"
 
-#: src/ui/controller.cpp:1102
+#: src/ui/controller.cpp:1128
 #, kde-format
 msgid "Russian"
 msgstr "Русский"
 
-#: src/ui/controller.cpp:1103
+#: src/ui/controller.cpp:1129
 #, kde-format
 msgid "Spanish"
 msgstr "Испанский"
 
-#: src/ui/controller.cpp:1104
+#: src/ui/controller.cpp:1130
 #, kde-format
 msgid "Valencian"
 msgstr "Валенсийский"
 
-#: src/ui/controller.cpp:1105
+#: src/ui/controller.cpp:1131
 #, kde-format
 msgid "Finnish"
 msgstr ""
 
-#: src/ui/controller.cpp:1106
+#: src/ui/controller.cpp:1132
 #, kde-format
 msgid "Turkish"
 msgstr ""
 
-#: src/ui/controller.cpp:1107
+#: src/ui/controller.cpp:1133
 #, kde-format
 msgid "German"
 msgstr ""
 
-#: src/ui/controller.cpp:1108
+#: src/ui/controller.cpp:1134
 #, kde-format
 msgid "Polish"
 msgstr ""
 
-#: src/ui/controller.cpp:1109
+#: src/ui/controller.cpp:1135
 #, kde-format
 msgid "Hungarian"
 msgstr ""
 
-#: src/ui/controller.cpp:1165
+#: src/ui/controller.cpp:1191
 #, kde-format
 msgid "Permissions rules installed."
 msgstr "Правила разрешений установлены."
 
-#: src/ui/controller.cpp:1166
+#: src/ui/controller.cpp:1192
 #, kde-format
 msgid "In some cases, a system restart might be needed."
 msgstr "В некоторых случаях может потребоваться перезагрузка."
 
-#: src/ui/controller.cpp:1172
+#: src/ui/controller.cpp:1198
 #, kde-format
 msgid ""
 "Error installing permissions rules. Please, try again and make sure you use "
@@ -2555,7 +2583,7 @@ msgstr ""
 "Ошибка установки правил разрешений. Попробуйте еще раз и убедитесь, что вы "
 "вводите правильный пароль администратора."
 
-#: src/ui/controller.cpp:1266
+#: src/ui/controller.cpp:1292
 #, kde-format
 msgid "Command error"
 msgstr "Ошибка команды"
@@ -2833,3 +2861,11 @@ msgstr "Угловое ускорение (необработанное)"
 #, kde-format
 msgid "Angular acceleration (smoothed)"
 msgstr "Угловое ускорение (сглаженное)"
+
+#, kde-format
+#~ msgid "This profile already exists. Are you sure?"
+#~ msgstr "Данный профиль уже существует. Вы уверены?"
+
+#, kde-format
+#~ msgid "This profile will be deleted, are you sure?"
+#~ msgstr "Данный профиль будет удален. Вы уверены?"

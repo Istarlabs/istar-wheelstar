@@ -110,6 +110,7 @@ Kirigami.ScrollablePage {
             required property var modelData
 
             width: ListView.view.width
+            Accessible.name: [spanText.text, modelData.game, durationText.text, distanceText.text].join(", ")
             onClicked: details.show(modelData)
 
             contentItem: RowLayout {
@@ -120,6 +121,8 @@ Kirigami.ScrollablePage {
                     spacing: 0
 
                     QQC2.Label {
+                        id: spanText
+
                         Layout.fillWidth: true
                         text: page.formatSpan(item.modelData.startedAt, item.modelData.endedAt)
                         font.bold: true
@@ -129,12 +132,14 @@ Kirigami.ScrollablePage {
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: item.modelData.game
-                        color: Kirigami.Theme.disabledTextColor
+                        opacity: 0.7
                         elide: Text.ElideRight
                     }
                 }
 
                 QQC2.Label {
+                    id: durationText
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                     horizontalAlignment: Text.AlignRight
                     text: page.formatDuration(item.modelData.drivingSeconds)
@@ -142,6 +147,8 @@ Kirigami.ScrollablePage {
                 }
 
                 QQC2.Label {
+                    id: distanceText
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                     horizontalAlignment: Text.AlignRight
                     text: page.formatKilometres(item.modelData.distanceKilometres, 0)

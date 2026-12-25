@@ -242,7 +242,7 @@ Kirigami.Dialog {
 
                 QQC2.Label {
                     text: Qt.formatTime(cost.modelData.at, Qt.locale().timeFormat(Locale.ShortFormat))
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                     font.features: { "tnum": 1 }
                 }
 
