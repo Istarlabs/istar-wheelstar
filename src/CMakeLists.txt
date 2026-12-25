@@ -21,6 +21,8 @@ add_library(wheelstar-core STATIC
     settings/buttonlabelstoml.h
     settings/buttonnames.cpp
     settings/buttonnames.h
+    settings/deletedfiles.cpp
+    settings/deletedfiles.h
     settings/wheelsettings.cpp
     settings/wheelsettings.h
     statistics/gameeventrecord.cpp
@@ -63,6 +65,7 @@ target_link_libraries(wheelstar-core PUBLIC
     tomlplusplus::tomlplusplus
     IstarTruckData::TruckData
     IstarAcData::AcData
+    Istar::Core
 )
 
 add_executable(istar-wheelstar
@@ -143,6 +146,7 @@ target_link_libraries(istar-wheelstar PRIVATE
     KF6::StatusNotifierItem
     KF6::WindowSystem
     Istar::Kirigami
+    Istar::Quick
 )
 
 install(TARGETS istar-wheelstar ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

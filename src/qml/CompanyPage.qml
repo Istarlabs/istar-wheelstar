@@ -173,6 +173,7 @@ Kirigami.ScrollablePage {
 
         width: ListView.view.width
         hoverEnabled: false
+        Accessible.name: [title, subtitle, detail, first, second].filter(text => text.length > 0).join(", ")
         down: false
 
         contentItem: RowLayout {
@@ -192,7 +193,7 @@ Kirigami.ScrollablePage {
                 QQC2.Label {
                     Layout.fillWidth: true
                     text: row.subtitle
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                     elide: Text.ElideRight
                 }
 
@@ -200,7 +201,7 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     visible: row.detail.length > 0
                     text: row.detail
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                     elide: Text.ElideRight
                 }
             }
@@ -361,7 +362,7 @@ Kirigami.ScrollablePage {
                 Layout.leftMargin: Kirigami.Units.largeSpacing
                 Layout.rightMargin: Kirigami.Units.largeSpacing
                 wrapMode: Text.WordWrap
-                color: Kirigami.Theme.disabledTextColor
+                opacity: 0.7
                 text: page.company.repairsKept
                       ? i18n("The game keeps only the last few in-game days of these figures. Wheelstar keeps every repair it finds whenever it reads the save game, so the repairs below add up over time.")
                       : i18n("The game keeps only the last few in-game days of these figures; the repairs below are those it still remembers.")

@@ -53,7 +53,7 @@ FormCard.AbstractFormDelegate {
             visible: delegate.description.length > 0
             text: delegate.description
             wrapMode: Text.Wrap
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
             font: Kirigami.Theme.smallFont
         }
     }

@@ -42,7 +42,8 @@ find_package(tomlplusplus 3 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
 
-# Istar::Kirigami: the Quick Controls style, Vulkan, the About data, raising the window. Before istar-truckdata,
+# Istar::Kirigami: the Quick Controls style, Vulkan, the About data, raising the window. Istar::Quick: the shared QML
+# parts. Before istar-truckdata,
 # which adds istar-common as well but without the Kirigami part: only the first add counts.
 set(ISTAR_COMMON_KIRIGAMI ON)
 add_subdirectory(external/istar-common)

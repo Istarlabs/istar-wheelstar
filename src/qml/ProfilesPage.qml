@@ -6,6 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 Kirigami.ScrollablePage {
@@ -39,6 +40,7 @@ Kirigami.ScrollablePage {
 
             width: ListView.view.width
             highlighted: modelData === Wheelstar.currentProfile
+            Accessible.name: modelData
             onClicked: Wheelstar.loadProfile(modelData)
 
             contentItem: RowLayout {
@@ -80,10 +82,7 @@ Kirigami.ScrollablePage {
                     icon.name: "edit-delete"
                     text: i18n("Delete")
                     display: QQC2.AbstractButton.IconOnly
-                    onClicked: {
-                        deleteDialog.profile = item.modelData;
-                        deleteDialog.open();
-                    }
+                    onClicked: Wheelstar.deleteProfile(item.modelData)
                     QQC2.ToolTip.text: text
                     QQC2.ToolTip.visible: hovered
                 }
@@ -134,26 +133,16 @@ Kirigami.ScrollablePage {
         }
     }
 
-    Kirigami.PromptDialog {
+    ConfirmDialog {
         id: overwriteDialog
 
         property string profile
 
-        title: i18n("This profile already exists. Are you sure?")
-        subtitle: profile
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
+        title: i18n("Overwrite the profile \"%1\"?", profile)
+        subtitle: i18n("The settings in it so far are lost.")
+        verb: i18n("Overwrite")
+        verbIcon: "document-save"
         onAccepted: Wheelstar.createProfile(profile)
-    }
-
-    Kirigami.PromptDialog {
-        id: deleteDialog
-
-        property string profile
-
-        title: i18n("This profile will be deleted, are you sure?")
-        subtitle: profile
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
-        onAccepted: Wheelstar.deleteProfile(profile)
     }
 
     FileDialog {

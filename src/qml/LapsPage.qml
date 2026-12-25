@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 /// The laps of Assetto Corsa and Assetto Corsa Competizione for one car on one track, latest first, the best valid one
@@ -108,7 +109,7 @@ Kirigami.ScrollablePage {
                                                   page.current.game, page.formatLapTime(page.best.lapTime), page.best.lapNumber)
                                           : i18np("%2 · %1 lap · no valid lap yet", "%2 · %1 laps · no valid lap yet", list.count,
                                                   page.current.game)
-                        color: Kirigami.Theme.disabledTextColor
+                        opacity: 0.7
                         elide: Text.ElideRight
                     }
                 }
@@ -134,28 +135,28 @@ Kirigami.ScrollablePage {
                     Layout.fillWidth: true
                     text: i18nc("@title:column", "Lap")
                     font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                 }
                 QQC2.Label {
                     Layout.preferredWidth: page.sectorsWidth
                     horizontalAlignment: Text.AlignRight
                     text: i18nc("@title:column the sectors' own times, in seconds", "Sectors (s)")
                     font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                 }
                 QQC2.Label {
                     Layout.preferredWidth: page.fuelWidth
                     horizontalAlignment: Text.AlignRight
                     text: i18nc("@title:column fuel used in the lap", "Fuel")
                     font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                 }
                 QQC2.Label {
                     Layout.preferredWidth: page.timeWidth
                     horizontalAlignment: Text.AlignRight
                     text: i18nc("@title:column", "Lap time")
                     font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                 }
             }
 
@@ -173,6 +174,7 @@ Kirigami.ScrollablePage {
             readonly property bool invalid: modelData.valid === false
 
             width: ListView.view.width
+            Accessible.name: [lapText.text, whenText.text, timeText.text].join(", ")
             onClicked: details.show(modelData)
 
             contentItem: RowLayout {
@@ -183,6 +185,8 @@ Kirigami.ScrollablePage {
                     spacing: 0
 
                     QQC2.Label {
+                        id: lapText
+
                         Layout.fillWidth: true
                         // i18n: %1 the lap's number, %2 the session type
                         text: i18n("Lap %1 · %2", item.modelData.lapNumber, item.modelData.session)
@@ -191,6 +195,8 @@ Kirigami.ScrollablePage {
                     }
 
                     QQC2.Label {
+                        id: whenText
+
                         Layout.fillWidth: true
                         text: {
                             const when = Qt.formatDateTime(item.modelData.finishedAt, Qt.locale(), Locale.ShortFormat);
@@ -202,8 +208,9 @@ Kirigami.ScrollablePage {
                             return item.invalid ? i18nc("@info the lap's date, and that the game did not count it", "%1 · invalid (track limits or penalty)", when)
                                                 : when;
                         }
-                        color: item.invalid ? Kirigami.Theme.negativeTextColor
-                                            : item.isBest ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.disabledTextColor
+                        color: item.invalid ? Contrast.readable(Kirigami.Theme.negativeTextColor, Kirigami.Theme.backgroundColor)
+                                            : item.isBest ? Contrast.readable(Kirigami.Theme.positiveTextColor, Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
+                        opacity: item.invalid || item.isBest ? 1 : 0.7
                         elide: Text.ElideRight
                     }
                 }
@@ -213,7 +220,7 @@ Kirigami.ScrollablePage {
                     horizontalAlignment: Text.AlignRight
                     // Sectors only where the game's are known (ACC).
                     text: item.modelData.sectorTimes.length > 0 ? item.modelData.sectorTimes.map(sector => page.formatSector(sector)).join("  ") : "–"
-                    color: Kirigami.Theme.disabledTextColor
+                    opacity: 0.7
                     font.features: { "tnum": 1 }
                 }
 
@@ -226,13 +233,15 @@ Kirigami.ScrollablePage {
                 }
 
                 QQC2.Label {
+                    id: timeText
+
                     Layout.preferredWidth: page.timeWidth
                     horizontalAlignment: Text.AlignRight
                     text: page.formatLapTime(item.modelData.lapTime)
                     font.bold: item.isBest
                     font.strikeout: item.invalid
                     font.features: { "tnum": 1 }
-                    color: item.isBest ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.textColor
+                    color: item.isBest ? Contrast.readable(Kirigami.Theme.positiveTextColor, Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
                 }
             }
         }

@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import org.kde.config as KConfig
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.formcard as FormCard
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 Kirigami.ApplicationWindow {
@@ -274,7 +275,7 @@ Kirigami.ApplicationWindow {
         standardButtons: Kirigami.Dialog.Ok
     }
 
-    Kirigami.PromptDialog {
+    ConfirmDialog {
         id: permissionDialog
 
         property string rulesFile
@@ -283,7 +284,8 @@ Kirigami.ApplicationWindow {
         title: i18n("You don't have the required permissions to change your wheel settings.")
         subtitle: i18n("You can fix it yourself by copying the files in %1 to the %2 directory and rebooting.",
                        rulesFile, targetDirectory) + "\n\n" + i18n("Do you want us to make this change for you?")
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
+        verb: i18n("Install rules")
+        verbIcon: "dialog-password"
         onAccepted: Wheelstar.installPermissionRules()
     }
 
@@ -299,6 +301,10 @@ Kirigami.ApplicationWindow {
             messageDialog.title = title;
             messageDialog.subtitle = text;
             messageDialog.open();
+        }
+
+        function onProfileDeleted(name: string): void {
+            root.showPassiveNotification(i18n("Profile \"%1\" deleted", name), 8000, i18n("Undo"), () => Wheelstar.restoreProfile(name));
         }
 
         function onPermissionsNeeded(rulesFile: string, targetDirectory: string): void {

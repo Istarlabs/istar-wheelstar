@@ -75,7 +75,7 @@ ColumnLayout {
         QQC2.Label {
             text: root.leftLabel
             font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
         }
 
         Item {
@@ -85,7 +85,7 @@ ColumnLayout {
         QQC2.Label {
             text: root.hasRightAxis ? root.rightLabel : ""
             font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
         }
 
         ChartsControls.AxisLabels {
@@ -228,7 +228,7 @@ ColumnLayout {
             visible: root.xLabel.length > 0
             text: root.xLabel
             font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            opacity: 0.7
         }
 
         Item {}

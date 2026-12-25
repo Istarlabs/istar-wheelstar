@@ -49,6 +49,7 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: Wheelstar.buttonSetupText.length > 0 ? Wheelstar.buttonSetupText : i18n("Start")
             icon.name: Wheelstar.buttonSetupText.length > 0 ? "media-playback-stop" : "input-gaming"
+            trailingLogo.visible: false
             enabled: Wheelstar.hasDevice
             onClicked: Wheelstar.startStopButtonSetup()
         }

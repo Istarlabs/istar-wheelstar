@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import net.kurokyuu.istar
 import net.kurokyuu.wheelstar
 
 /// The jobs, delivered and given up, from the telemetry and from the save game: filtered, sorted, or summed up
@@ -209,10 +210,11 @@ Kirigami.ScrollablePage {
             RowLayout {
                 Layout.fillWidth: true
 
-                Kirigami.SearchField {
+                FilterField {
                     id: searchField
 
                     Layout.fillWidth: true
+                    onListRequested: list.forceActiveFocus()
                     placeholderText: i18n("City, company, cargo or vehicle…")
                 }
 
@@ -369,6 +371,7 @@ Kirigami.ScrollablePage {
             required property var modelData
 
             width: ListView.view.width
+            Accessible.name: [routeText.text, loadText.text, distanceText.text, moneyText.text].join(", ")
             onClicked: details.show(modelData)
 
             contentItem: RowLayout {
@@ -379,6 +382,8 @@ Kirigami.ScrollablePage {
                     spacing: 0
 
                     QQC2.Label {
+                        id: routeText
+
                         Layout.fillWidth: true
                         // i18n: %1 the city the job starts in, %2 the one it goes to
                         text: i18n("%1 → %2", item.modelData.from, item.modelData.to)
@@ -388,14 +393,18 @@ Kirigami.ScrollablePage {
                     }
 
                     QQC2.Label {
+                        id: loadText
+
                         Layout.fillWidth: true
                         text: page.formatLoad(item.modelData) + " · " + page.formatWhen(item.modelData)
-                        color: Kirigami.Theme.disabledTextColor
+                        opacity: 0.7
                         elide: Text.ElideRight
                     }
                 }
 
                 QQC2.Label {
+                    id: distanceText
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                     horizontalAlignment: Text.AlignRight
                     text: page.formatKilometres(page.kilometres(item.modelData))
@@ -403,10 +412,12 @@ Kirigami.ScrollablePage {
                 }
 
                 QQC2.Label {
+                    id: moneyText
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 7
                     horizontalAlignment: Text.AlignRight
                     text: page.formatMoney(item.modelData.revenue, item.modelData.currency)
-                    color: item.modelData.revenue < 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                    color: item.modelData.revenue < 0 ? Contrast.readable(Kirigami.Theme.negativeTextColor, Kirigami.Theme.backgroundColor) : Kirigami.Theme.textColor
                     font.features: { "tnum": 1 }
                 }
             }
@@ -422,6 +433,7 @@ Kirigami.ScrollablePage {
             required property var modelData
 
             width: ListView.view.width
+            Accessible.name: [routeName.text, routeCount.text, routeDistance.text, routeMoney.text].join(", ")
             onClicked: page.showRoute(routeItem.modelData.from, routeItem.modelData.to)
 
             contentItem: RowLayout {
@@ -432,6 +444,8 @@ Kirigami.ScrollablePage {
                     spacing: 0
 
                     QQC2.Label {
+                        id: routeName
+
                         Layout.fillWidth: true
                         text: i18n("%1 → %2", routeItem.modelData.from, routeItem.modelData.to)
                         font.bold: true
@@ -439,16 +453,20 @@ Kirigami.ScrollablePage {
                     }
 
                     QQC2.Label {
+                        id: routeCount
+
                         Layout.fillWidth: true
                         // i18n: how often a route was driven; with "Bus" in front for a bus route
                         text: (routeItem.modelData.bus ? i18n("Bus") + " · " : "")
                               + i18np("driven once", "driven %1 times", routeItem.modelData.count)
-                        color: Kirigami.Theme.disabledTextColor
+                        opacity: 0.7
                         elide: Text.ElideRight
                     }
                 }
 
                 QQC2.Label {
+                    id: routeDistance
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 5
                     horizontalAlignment: Text.AlignRight
                     text: page.formatKilometres(routeItem.modelData.kilometres)
@@ -456,6 +474,8 @@ Kirigami.ScrollablePage {
                 }
 
                 QQC2.Label {
+                    id: routeMoney
+
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 7
                     horizontalAlignment: Text.AlignRight
                     text: page.formatMoney(routeItem.modelData.revenue, routeItem.modelData.currency)
