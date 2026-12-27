@@ -6,12 +6,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}/hooks/no-cd-into-repo-root.sh\"",
+            "command": "d=\"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}\"; [ -d \"$d/hooks\" ] || d=\"$CLAUDE_PROJECT_DIR/.devscripts\"; bash \"$d/hooks/no-cd-into-repo-root.sh\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}/hooks/prefer-repo-scripts.sh\"",
+            "command": "d=\"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}\"; [ -d \"$d/hooks\" ] || d=\"$CLAUDE_PROJECT_DIR/.devscripts\"; bash \"$d/hooks/prefer-repo-scripts.sh\"",
             "timeout": 10
           }
         ]
@@ -21,12 +21,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}/hooks/no-decorative-comments.sh\"",
+            "command": "d=\"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}\"; [ -d \"$d/hooks\" ] || d=\"$CLAUDE_PROJECT_DIR/.devscripts\"; bash \"$d/hooks/no-decorative-comments.sh\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}/hooks/load-the-skill.sh\"",
+            "command": "d=\"${DEVSCRIPTS:-$HOME/dev/tools/devscripts}\"; [ -d \"$d/hooks\" ] || d=\"$CLAUDE_PROJECT_DIR/.devscripts\"; bash \"$d/hooks/load-the-skill.sh\"",
             "timeout": 10
           }
         ]
